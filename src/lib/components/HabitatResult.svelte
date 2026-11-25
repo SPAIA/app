@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { _ } from 'svelte-i18n';
 	import { habitatSignal, type HabitatRead } from '$lib/habitat';
 
 	// Score, signal band and the three visible features — shared by /habitat
@@ -11,8 +12,8 @@
 		<span class="text-7xl">{result.score}</span>
 		<span class="text-2xl text-muted-foreground"> / 100</span>
 	</p>
-	<p class="spaia-title text-xl">{habitatSignal(result.score)}</p>
-	<p class="text-[13px] text-muted-foreground">Bildbasierte Einschätzung</p>
+	<p class="spaia-title text-xl">{$_(habitatSignal(result.score))}</p>
+	<p class="text-[13px] text-muted-foreground">{$_('habitat.result.basis')}</p>
 </section>
 
 <ul class="flex flex-col gap-3 rounded-xl bg-card p-5">

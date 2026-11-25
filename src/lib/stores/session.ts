@@ -4,7 +4,7 @@ import type { SpotVisionResult, WeatherObservation } from '$lib/types';
 export type WeatherOption = 'sunny' | 'partly' | 'overcast' | 'rainy';
 /** Paired with the automatic DWD wind_speed_kmh reading — neither overwrites the other. */
 export type WindOption = 'still' | 'light_breeze' | 'leaves_moving' | 'branches_moving';
-export type SessionStep = 'setup' | 'observe' | 'thankyou' | 'cards' | 'summary';
+export type SessionStep = 'moodBefore' | 'setup' | 'observe' | 'thankyou' | 'cards' | 'summary';
 /** DeepSeek Vision runs in the background right after the spot photo is taken — see SetupStep. */
 export type VisionStatus = 'none' | 'pending' | 'done' | 'error';
 
@@ -71,6 +71,13 @@ export interface SessionState {
 	syncStatus: 'idle' | 'pending' | 'synced' | 'error';
 	/** The canonical lifecycle state carried in SessionSnapshot — see $lib/session/snapshot. */
 	status: 'in_progress' | 'complete';
+	/** Optional 1–5 mood check before the count and after it; null when skipped. */
+	moodBefore: number | null;
+	moodBeforeNote: string;
+	moodAfter: number | null;
+	moodAfterNote: string;
+	/** Consent to share the mood data anonymously — mood fields only reach the snapshot/server when true. */
+	moodShareConsent: boolean;
 }
 
 const initialState: SessionState = {
@@ -106,7 +113,12 @@ const initialState: SessionState = {
 	totalCount: 0,
 	step: 'setup',
 	syncStatus: 'idle',
-	status: 'in_progress'
+	status: 'in_progress',
+	moodBefore: null,
+	moodBeforeNote: '',
+	moodAfter: null,
+	moodAfterNote: '',
+	moodShareConsent: false
 };
 
 export const sessionStore = writable<SessionState>({ ...initialState });

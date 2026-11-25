@@ -4,6 +4,7 @@ import {
 	FREE_HABITAT_SCANS,
 	readHabitatScanCount,
 	scoreHabitatPhoto,
+	toHabitatLang,
 	writeHabitatScanCount
 } from '$lib/server/habitatScore';
 
@@ -27,7 +28,12 @@ export const POST: RequestHandler = async ({ request, platform, locals, cookies 
 	if (file.size > MAX_BYTES) throw error(413, 'Image too large (max 10 MB)');
 
 	try {
-		const result = await scoreHabitatPhoto({ apiKey, imageBytes: await file.arrayBuffer(), mimeType: file.type });
+		const result = await scoreHabitatPhoto({
+			apiKey,
+			imageBytes: await file.arrayBuffer(),
+			mimeType: file.type,
+			lang: toHabitatLang(form.get('lang'))
+		});
 		// Only successful scans count — a failed call shouldn't cost the visitor a try.
 		if (!locals.user) writeHabitatScanCount(cookies, used + 1);
 		return json({

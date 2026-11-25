@@ -1,7 +1,8 @@
-import { json } from '@sveltejs/kit';
+import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { syncSessionSnapshot, SessionWriteForbiddenError } from '$lib/server/db/sessions';
+import { syncSessionSnapshot, SessionWriteForbiddenError, getSessionOwner, deleteSession } from '$lib/server/db/sessions';
 import { SessionSnapshotSchema } from '$lib/session/snapshot';
+import { getProfile } from '$lib/server/db/profiles';
 
 /**
  * Idempotent replacement sync for one observation: makes the persisted
@@ -30,6 +31,29 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 		if (err instanceof SessionWriteForbiddenError) return json({ error: 'Forbidden' }, { status: 403 });
 		throw err;
 	}
+
+	return json({ ok: true });
+};
+
+/** Delete an observation — only its signed-in owner or an admin may. */
+export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
+	const db = platform?.env?.DB;
+	if (!db) throw error(503, 'Database unavailable');
+
+	const user = locals.user;
+	if (!user) throw error(401, 'Unauthorized');
+
+	const session = await getSessionOwner(db, params.id);
+	if (!session) throw error(404, 'Not found');
+
+	if (session.user_id !== user.id) {
+		const profile = await getProfile(db, user.id);
+		if (profile?.role !== 'admin') throw error(403, 'Forbidden');
+	}
+
+	const keys = await deleteSession(db, params.id, session.spot_id);
+	const bucket = platform?.env?.MEDIA;
+	if (bucket && keys.length) await bucket.delete(keys);
 
 	return json({ ok: true });
 };

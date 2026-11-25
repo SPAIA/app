@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { _ } from 'svelte-i18n';
 	import { Button } from '$lib/components/ui/button';
 	import { Spinner } from '$lib/components/ui/spinner';
 	import HabitatResult from '$lib/components/HabitatResult.svelte';
@@ -9,16 +10,20 @@
 
 	// Scripted demo of the /habitat experience for visitors at the Naturlabor:
 	// the photo never leaves the phone, and the read is always this one.
-	const RESULT: HabitatRead = {
+	const RESULT: HabitatRead = $derived({
 		score: 84,
 		features: [
-			{ emoji: '🌸', text: 'Viele Blüten' },
-			{ emoji: '🌿', text: 'Dichte Vegetation' },
-			{ emoji: '🌱', text: 'Verschiedene Pflanzen' }
+			{ emoji: '🌸', text: $_('naturlabor.feature.blossoms') },
+			{ emoji: '🌿', text: $_('naturlabor.feature.dense') },
+			{ emoji: '🌱', text: $_('naturlabor.feature.varied') }
 		]
-	};
-	// The landing page asks "Was könnten wir besser machen?" — this answers it.
-	const IMPROVE = ['Mehr Raum für Natur', 'Mehr offene Erde', 'Totholz ergänzen'];
+	});
+	// The intro asks "What could we do better?" — this answers it.
+	const IMPROVE = $derived([
+		$_('naturlabor.improve.space'),
+		$_('naturlabor.improve.soil'),
+		$_('naturlabor.improve.deadwood')
+	]);
 	const ANALYSIS_MS = 3200;
 
 	let phase = $state<'idle' | 'analysing' | 'result'>('idle');
@@ -50,7 +55,7 @@
 </script>
 
 <svelte:head>
-	<title>Wie insektenfreundlich ist das Naturlabor? · SPAIA</title>
+	<title>{$_('naturlabor.title')}</title>
 </svelte:head>
 
 <input bind:this={cameraInput} type="file" accept="image/*" capture="environment" class="sr-only" onchange={onFileSelected} />
@@ -59,29 +64,29 @@
 <div class="flex flex-col gap-8 px-5 pt-10 pb-8">
 	{#if phase === 'idle'}
 		<header class="flex flex-col gap-4">
-			<h1 class="spaia-display" lang="de">Wie insekten&shy;freundlich ist das SPAIA Naturlabor?</h1>
+			<h1 class="spaia-display">{$_('naturlabor.headline')}</h1>
 			<p class="text-[15px] leading-[1.55] text-muted-foreground">
-				Was könnten wir besser machen? Scann es und finde es heraus.
+				{$_('naturlabor.intro')}
 			</p>
 		</header>
 
 		<div class="flex flex-col gap-3">
 			<Button size="lg" class="h-14 w-full text-[14.5px] font-semibold" onclick={() => cameraInput.click()}>
-				Foto aufnehmen
+				{$_('habitat.camera')}
 			</Button>
 			<Button variant="ghost" size="lg" class="h-12 w-full" onclick={() => galleryInput.click()}>
-				Foto aus der Galerie wählen
+				{$_('habitat.gallery')}
 			</Button>
 		</div>
 
 		<!-- Many open the event link later at home — send them to the real scanner for wherever they are. -->
-		<Button variant="outline" size="lg" class="h-12 w-full" href="/habitat">Ich bin nicht im Naturlabor</Button>
+		<Button variant="outline" size="lg" class="h-12 w-full" href="/habitat">{$_('naturlabor.notHere')}</Button>
 	{:else}
 		{#if previewUrl}
 			<div class="relative overflow-hidden rounded-xl bg-muted">
 				<img
 					src={previewUrl}
-					alt="Dein Foto"
+					alt={$_('habitat.photoAlt')}
 					class="aspect-[4/3] w-full object-cover transition-opacity {phase === 'analysing' ? 'opacity-60' : ''}"
 				/>
 				{#if phase === 'analysing'}
@@ -93,13 +98,13 @@
 		{#if phase === 'analysing'}
 			<div class="flex flex-col items-center gap-3 py-6 text-center" aria-live="polite">
 				<Spinner size="lg" />
-				<p class="text-[15px] text-foreground">Wir schauen uns den Lebensraum an …</p>
+				<p class="text-[15px] text-foreground">{$_('habitat.analysing')}</p>
 			</div>
 		{:else}
 			<HabitatResult result={RESULT} />
 
 			<section class="flex flex-col gap-3 rounded-xl bg-card p-5">
-				<h2 class="spaia-title text-base">Noch besser wäre</h2>
+				<h2 class="spaia-title text-base">{$_('naturlabor.improve.title')}</h2>
 				<ul class="flex flex-col gap-2">
 					{#each IMPROVE as item}
 						<li class="flex gap-3 text-[15px] leading-[1.45]">
@@ -110,22 +115,19 @@
 			</section>
 
 			<p class="rounded-xl bg-accent/25 p-5 text-[15px] leading-[1.55]">
-				<span class="font-semibold">Tipp:</span> Die Bartblume ist nicht heimisch – aber Bestäuber lieben sie spät im
-				Jahr.
+				{@html $_('naturlabor.tip').replace('<strong>', '<span class="font-semibold">').replace('</strong>', '</span>')}
 			</p>
 
 			{#if data.totals}
 				<section class="flex flex-col gap-2 text-center">
-					<h2 class="spaia-title text-xl">Und die Insekten?</h2>
+					<h2 class="spaia-title text-xl">{$_('naturlabor.insects.title')}</h2>
 					<p class="text-[15px] leading-[1.55]">
 						{#if data.totals.sessions === 0}
-							Hier hat noch niemand Insekten gezählt – mach die erste Naturpause!
+							{$_('naturlabor.insects.none')}
 						{:else}
-							Hier wurden bisher
-							<strong class="tabular">{data.totals.insects} {data.totals.insects === 1 ? 'Insekt' : 'Insekten'}</strong>
-							in
-							<strong class="tabular">{data.totals.sessions} {data.totals.sessions === 1 ? 'Naturpause' : 'Naturpausen'}</strong>
-							beobachtet.
+							{@html $_('naturlabor.insects.totals', {
+								values: { insects: data.totals.insects, sessions: data.totals.sessions }
+							}).replaceAll('<strong>', '<strong class="tabular">')}
 						{/if}
 					</p>
 				</section>
@@ -133,14 +135,14 @@
 
 			<div class="flex flex-col gap-3">
 				<Button size="lg" class="h-auto min-h-14 w-full py-3 text-[14.5px] font-semibold whitespace-normal" href="/ort?from=naturlabor">
-					Einen Ort hinzufügen, der dir wichtig ist
+					{$_('habitat.addPlace')}
 				</Button>
-				<Button variant="outline" size="lg" class="h-12 w-full" href="/habitat">Anderen Ort testen</Button>
+				<Button variant="outline" size="lg" class="h-12 w-full" href="/habitat">{$_('habitat.testAnother')}</Button>
 			</div>
 
 			{#if data.spotSlug}
 				<a href="/observe/{data.spotSlug}" class="text-center text-[15px] leading-[1.55] text-muted-foreground">
-					Stimmen die Insekten zu? <span class="font-semibold text-foreground underline">5 Minuten Insekten zählen →</span>
+					{$_('habitat.insectsMatch')} <span class="font-semibold text-foreground underline">{$_('habitat.countInsects')}</span>
 				</a>
 			{/if}
 		{/if}

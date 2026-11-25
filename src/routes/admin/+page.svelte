@@ -37,6 +37,16 @@
 
 	<Card.Root>
 		<Card.Header>
+			<Card.Title>Habitat feature eval set</Card.Title>
+			<Card.Description>Label repeat photos of the same spot as reference data for comparing habitat models.</Card.Description>
+		</Card.Header>
+		<Card.Footer>
+			<Button href="/admin/habitat-eval" variant="outline">Open</Button>
+		</Card.Footer>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
 			<Card.Title>Export data</Card.Title>
 			<Card.Description>Download CSVs of spots, weather and sightings for data visualisations.</Card.Description>
 		</Card.Header>

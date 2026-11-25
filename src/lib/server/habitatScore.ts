@@ -24,7 +24,21 @@ export function writeHabitatScanCount(cookies: Cookies, count: number) {
 	});
 }
 
-const PROMPT = `You are looking at a photo of an outdoor space.
+export type HabitatLang = 'en' | 'de' | 'nl';
+
+export function toHabitatLang(value: unknown): HabitatLang {
+	return value === 'de' || value === 'nl' ? value : 'en';
+}
+
+const LANGUAGE_NAME: Record<HabitatLang, string> = { en: 'English', de: 'German', nl: 'Dutch' };
+
+const EXAMPLE_FEATURES: Record<HabitatLang, [string, string, string]> = {
+	en: ['Lots of blossoms', 'Varied plants', 'Good hiding places'],
+	de: ['Viele Blüten', 'Unterschiedliche Pflanzen', 'Gute Verstecke'],
+	nl: ['Veel bloemen', 'Verschillende planten', 'Goede schuilplekken']
+};
+
+const buildPrompt = (lang: HabitatLang) => `You are looking at a photo of an outdoor space.
 
 Rate how insect-friendly this space appears to be from 0–100, based only on features you can clearly see in the image.
 
@@ -43,7 +57,7 @@ Consider visible features such as:
 
 Do not assume anything that is not visible.
 
-Your entire response must be in German.
+Your entire response must be in ${LANGUAGE_NAME[lang]}.
 
 Keep the tone ultra-short, friendly and easy to understand.
 
@@ -54,16 +68,16 @@ Return structured JSON only, using exactly this shape:
 {
   "score": 78,
   "features": [
-    { "emoji": "🌸", "text": "Viele Blüten" },
-    { "emoji": "🌿", "text": "Unterschiedliche Pflanzen" },
-    { "emoji": "🍂", "text": "Gute Verstecke" }
+    { "emoji": "🌸", "text": "${EXAMPLE_FEATURES[lang][0]}" },
+    { "emoji": "🌿", "text": "${EXAMPLE_FEATURES[lang][1]}" },
+    { "emoji": "🍂", "text": "${EXAMPLE_FEATURES[lang][2]}" }
   ]
 }
 
 Rules:
 
 - "score" must be an integer from 0–100.
-- "features" must contain exactly 3 items: the three visible features that most shaped the score, most important first. They may be good for insects (e.g. "Viele Blüten") or not (e.g. "Viel Pflaster").
+- "features" must contain exactly 3 items: the three visible features that most shaped the score, most important first. They may be good for insects (e.g. "${EXAMPLE_FEATURES[lang][0]}") or not (e.g. "Viel Pflaster").
 - Each "text" is 1–4 words.
 - Each "emoji" is exactly one emoji that fits the feature.
 - Base all observations only on things clearly visible in the photo.
@@ -85,11 +99,12 @@ const HabitatReadSchema = z.object({
 
 export class HabitatScoreError extends Error {}
 
-/** Asks DeepSeek Vision for a German insect-friendliness score plus the three features behind it. */
+/** Asks DeepSeek Vision for an insect-friendliness score plus the three features behind it. */
 export async function scoreHabitatPhoto(params: {
 	apiKey: string;
 	imageBytes: ArrayBuffer;
 	mimeType: string;
+	lang?: HabitatLang;
 }): Promise<HabitatRead> {
 	const res = await fetch(DEEPSEEK_URL, {
 		method: 'POST',
@@ -105,7 +120,7 @@ export async function scoreHabitatPhoto(params: {
 					role: 'user',
 					content: [
 						{ type: 'image_url', image_url: { url: toDataUri(params.imageBytes, params.mimeType) } },
-						{ type: 'text', text: PROMPT }
+						{ type: 'text', text: buildPrompt(params.lang ?? 'en') }
 					]
 				}
 			]

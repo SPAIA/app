@@ -1,10 +1,24 @@
 <script lang="ts">
 	import { _ } from 'svelte-i18n';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import type { PageData } from './$types';
 	import { Button } from '$lib/components/ui/button';
 
 	export let data: PageData;
+
+	let deletingId: string | null = null;
+
+	async function deleteSession(id: string) {
+		if (!confirm($_('sightings.delete.confirm'))) return;
+		deletingId = id;
+		try {
+			const res = await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+			if (res.ok) await invalidateAll();
+			else alert($_('sightings.delete.error'));
+		} finally {
+			deletingId = null;
+		}
+	}
 
 	function timeAgo(date: string): string {
 		const isoDate = date.includes('T') ? date : date.replace(' ', 'T') + 'Z';
@@ -32,9 +46,10 @@
 
 	<div class="flex flex-col gap-2">
 		{#each data.sessions as session (session.id)}
+			<div class="flex w-full items-center overflow-hidden rounded-xl border border-border bg-muted">
 			<button
 				type="button"
-				class="flex w-full items-center overflow-hidden rounded-xl border border-border bg-muted text-left"
+				class="flex min-w-0 flex-1 items-center text-left"
 				onclick={() => goto(`/share/${session.id}`)}
 			>
 				<!-- The fixed square sets the row height; one-line text keeps the row from outgrowing it -->
@@ -57,6 +72,20 @@
 					</span>
 				</span>
 			</button>
+			{#if session.can_delete}
+				<button
+					type="button"
+					class="mr-2 shrink-0 rounded-full p-2 text-muted-foreground hover:text-destructive disabled:opacity-50"
+					aria-label={$_('sightings.delete.label')}
+					disabled={deletingId === session.id}
+					onclick={() => deleteSession(session.id)}
+				>
+					<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+					</svg>
+				</button>
+			{/if}
+			</div>
 		{:else}
 			<p class="py-8 text-center text-sm text-muted-foreground">{$_('sightings.empty')}</p>
 		{/each}

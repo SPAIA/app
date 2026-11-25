@@ -7,6 +7,7 @@
 	import ObserveStep from '$lib/components/ObserveStep.svelte';
 	import ThankYouStep from '$lib/components/ThankYouStep.svelte';
 	import CardsStep from '$lib/components/CardsStep.svelte';
+	import MoodStep from '$lib/components/MoodStep.svelte';
 	import SummaryStep from '$lib/components/SummaryStep.svelte';
 	import type { PageData } from './$types';
 
@@ -31,7 +32,9 @@
 	<title>{data.spot.name} — {$_('app.name')}</title>
 </svelte:head>
 
-{#if step === 'setup'}
+{#if step === 'moodBefore'}
+	<MoodStep />
+{:else if step === 'setup'}
 	<SetupStep spot={data.spot} cover={data.cover} lastObservedAt={data.lastObservedAt} />
 {:else if step === 'observe'}
 	<ObserveStep insectTypes={data.insectTypes} />

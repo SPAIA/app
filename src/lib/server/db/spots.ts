@@ -306,3 +306,26 @@ export async function getAllSpotsForExport(db: D1Database): Promise<Record<strin
 	const result = await db.prepare('SELECT * FROM spots ORDER BY id ASC').all<Record<string, unknown>>();
 	return result.results;
 }
+
+export interface SpotSessionPoint {
+	completedAt: string;
+	totalCount: number;
+	weather: 'sunny' | 'partly' | 'overcast' | 'rainy' | null;
+}
+
+/** All sessions at a spot (completed or not), oldest first — the series behind the spot page's line graph. */
+export async function getSpotSessionSeries(db: D1Database, spotId: number, limit = 30): Promise<SpotSessionPoint[]> {
+	const result = await db
+		.prepare(`
+			SELECT at as completedAt, total_count as totalCount, weather
+			FROM (
+				SELECT COALESCE(completed_at, started_at) as at, total_count, weather FROM sessions
+				WHERE spot_id = ? AND COALESCE(completed_at, started_at) IS NOT NULL
+				ORDER BY at DESC LIMIT ?
+			)
+			ORDER BY at ASC
+		`)
+		.bind(spotId, limit)
+		.all<SpotSessionPoint>();
+	return result.results;
+}

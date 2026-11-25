@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
+	import { _, locale } from 'svelte-i18n';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import HabitatResult from '$lib/components/HabitatResult.svelte';
@@ -12,21 +13,18 @@
 	// Anything bigger is almost certainly not a normal phone photo; we resize
 	// before upload anyway, but decoding a huge file can stall a phone.
 	const MAX_INPUT_BYTES = 30 * 1024 * 1024;
-	const GENERIC_ERROR = 'Das hat gerade nicht geklappt. Versuch es noch einmal mit einem neuen Foto.';
 
 	type Phase = 'idle' | 'analysing' | 'result' | 'error';
 
 	let phase = $state<Phase>('idle');
 	let previewUrl = $state<string | null>(null);
 	let result = $state<HabitatRead | null>(null);
-	let errorMessage = $state(GENERIC_ERROR);
+	let errorMessage = $state('habitat.error.generic');
 	/** null = signed in, no limit. Seeded from the server, then kept in sync by each scan's response. */
 	let scansLeft = $state<number | null>(untrack(() => data.scansLeft));
 	let signupOpen = $state(false);
 
 	const loginHref = '/auth/login?next=/habitat';
-	const NUMBER_WORDS = ['null', 'einen', 'zwei', 'drei', 'vier', 'fünf'];
-	const testedPlaces = $derived(NUMBER_WORDS[data.freeScans] ?? String(data.freeScans));
 
 	let cameraInput: HTMLInputElement;
 	let galleryInput: HTMLInputElement;
@@ -44,7 +42,8 @@
 		input.click();
 	}
 
-	function fail(message = GENERIC_ERROR) {
+	/** `message` is an i18n key. */
+	function fail(message = 'habitat.error.generic') {
 		errorMessage = message;
 		phase = 'error';
 	}
@@ -57,11 +56,11 @@
 
 		if (!original.type.startsWith('image/')) {
 			setPreview(null);
-			return fail('Das ist leider kein Foto. Probier es mit einem Bild (JPG oder PNG).');
+			return fail('habitat.error.notImage');
 		}
 		if (original.size > MAX_INPUT_BYTES) {
 			setPreview(null);
-			return fail('Das Foto ist zu groß. Probier es mit einem kleineren Bild.');
+			return fail('habitat.error.tooLarge');
 		}
 
 		result = null;
@@ -73,6 +72,7 @@
 
 		const body = new FormData();
 		body.append('file', file);
+		body.append('lang', $locale?.split('-')[0] ?? 'en');
 
 		try {
 			const res = await fetch('/api/habitat', { method: 'POST', body });
@@ -84,8 +84,8 @@
 				signupOpen = true;
 				return;
 			}
-			if (res.status === 415) return fail('Dieses Bildformat kennen wir nicht. Probier es mit JPG oder PNG.');
-			if (res.status === 413) return fail('Das Foto ist zu groß. Probier es mit einem kleineren Bild.');
+			if (res.status === 415) return fail('habitat.error.unsupported');
+			if (res.status === 413) return fail('habitat.error.tooLarge');
 			if (!res.ok) return fail();
 			const payload = (await res.json()) as { result: HabitatRead; scansLeft: number | null };
 			result = payload.result;
@@ -108,7 +108,7 @@
 </script>
 
 <svelte:head>
-	<title>Wie insektenfreundlich ist dieser Ort? · SPAIA</title>
+	<title>{$_('habitat.title')}</title>
 </svelte:head>
 
 <input bind:this={cameraInput} type="file" accept="image/*" capture="environment" class="sr-only" onchange={onFileSelected} />
@@ -117,27 +117,25 @@
 <div class="flex flex-col gap-8 px-5 pt-10 pb-8">
 	{#if phase === 'idle'}
 		<header class="flex flex-col gap-4">
-			<h1 class="spaia-display" lang="de">Wie insekten&shy;freundlich ist dieser Ort?</h1>
+			<h1 class="spaia-display">{$_('habitat.headline')}</h1>
 			<p class="text-[15px] leading-[1.55] text-muted-foreground">
-				Mach ein Foto und finde es in wenigen Sekunden heraus.
+				{$_('habitat.intro')}
 			</p>
 		</header>
 
 		<div class="flex flex-col gap-3">
 			<Button size="lg" class="h-14 w-full text-[14.5px] font-semibold" onclick={() => startScan(cameraInput)}>
-				Foto aufnehmen
+				{$_('habitat.camera')}
 			</Button>
 			<Button variant="ghost" size="lg" class="h-12 w-full" onclick={() => startScan(galleryInput)}>
-				Foto aus der Galerie wählen
+				{$_('habitat.gallery')}
 			</Button>
 			{#if scansLeft !== null}
 				<p class="text-center text-[13px] text-muted-foreground">
 					{#if scansLeft === 0}
-						Deine kostenlosen Scans sind aufgebraucht.
-					{:else if scansLeft === 1}
-						Noch 1 kostenloser Scan
+						{$_('habitat.scansUsed')}
 					{:else}
-						Noch {scansLeft} kostenlose Scans
+						{$_('habitat.scansLeft', { values: { count: scansLeft } })}
 					{/if}
 				</p>
 			{/if}
@@ -147,7 +145,7 @@
 			<div class="relative overflow-hidden rounded-xl bg-muted">
 				<img
 					src={previewUrl}
-					alt="Dein Foto"
+					alt={$_('habitat.photoAlt')}
 					class="aspect-[4/3] w-full object-cover transition-opacity {phase === 'analysing' ? 'opacity-60' : ''}"
 				/>
 				{#if phase === 'analysing'}
@@ -159,25 +157,25 @@
 		{#if phase === 'analysing'}
 			<div class="flex flex-col items-center gap-3 py-6 text-center" aria-live="polite">
 				<Spinner size="lg" />
-				<p class="text-[15px] text-foreground">Wir schauen uns den Lebensraum an …</p>
+				<p class="text-[15px] text-foreground">{$_('habitat.analysing')}</p>
 			</div>
 		{:else if phase === 'result' && result}
 			<HabitatResult {result} />
 
 			<div class="flex flex-col gap-3">
 				<Button size="lg" class="h-auto min-h-14 w-full py-3 text-[14.5px] font-semibold whitespace-normal" href="/ort">
-					Einen Ort hinzufügen, der dir wichtig ist
+					{$_('habitat.addPlace')}
 				</Button>
-				<Button variant="outline" size="lg" class="h-12 w-full" onclick={reset}>Anderen Ort testen</Button>
+				<Button variant="outline" size="lg" class="h-12 w-full" onclick={reset}>{$_('habitat.testAnother')}</Button>
 			</div>
 
 			<a href="/observe" class="text-center text-[15px] leading-[1.55] text-muted-foreground">
-				Stimmen die Insekten zu? <span class="font-semibold text-foreground underline">5 Minuten Insekten zählen →</span>
+				{$_('habitat.insectsMatch')} <span class="font-semibold text-foreground underline">{$_('habitat.countInsects')}</span>
 			</a>
 		{:else if phase === 'error'}
 			<div class="flex flex-col gap-6 text-center" role="alert">
-				<p class="text-[15px] leading-[1.55] text-foreground">{errorMessage}</p>
-				<Button size="lg" class="h-14 w-full text-[14.5px] font-semibold" onclick={reset}>Neues Foto</Button>
+				<p class="text-[15px] leading-[1.55] text-foreground">{$_(errorMessage)}</p>
+				<Button size="lg" class="h-14 w-full text-[14.5px] font-semibold" onclick={reset}>{$_('habitat.newPhoto')}</Button>
 			</div>
 		{/if}
 	{/if}
@@ -186,16 +184,16 @@
 <Dialog.Root bind:open={signupOpen}>
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title class="spaia-title text-xl">Du hast {testedPlaces} Orte getestet. Welcher ist dir wichtig?</Dialog.Title>
+			<Dialog.Title class="spaia-title text-xl">{$_('habitat.signup.title', { values: { count: data.freeScans } })}</Dialog.Title>
 			<Dialog.Description class="text-[15px] leading-[1.55]">
-				Mit deinem SPAIA-Profil kannst du weitere Orte testen und deine Orte weiter beobachten.
+				{$_('habitat.signup.body')}
 			</Dialog.Description>
 		</Dialog.Header>
 		<div class="flex flex-col gap-2 pt-2">
 			<Button size="lg" class="h-auto min-h-12 w-full py-3 text-[14.5px] font-semibold whitespace-normal" href="/ort">
-				Ort hinzufügen und weiter beobachten
+				{$_('habitat.signup.add')}
 			</Button>
-			<Button variant="ghost" size="lg" class="h-12 w-full" href={loginHref}>Ich habe schon ein Konto</Button>
+			<Button variant="ghost" size="lg" class="h-12 w-full" href={loginHref}>{$_('habitat.signup.login')}</Button>
 		</div>
 	</Dialog.Content>
 </Dialog.Root>

@@ -4,6 +4,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { addEmailSignup } from '$lib/server/db/emailSignups';
 import { addPlaceLinkEmail, sendEmail } from '$lib/server/email';
 import { isPlaceType } from '$lib/placeTypes';
+import { toHabitatLang } from '$lib/server/habitatScore';
 
 const EmailSchema = z.email().max(254);
 
@@ -40,7 +41,10 @@ export const actions: Actions = {
 		});
 
 		try {
-			await sendEmail(env, { to: parsed.data, ...addPlaceLinkEmail(`${url.origin}/ort/bestaetigen?token=${token}`) });
+			await sendEmail(env, {
+				to: parsed.data,
+				...addPlaceLinkEmail(`${url.origin}/ort/bestaetigen?token=${token}`, toHabitatLang(form.get('lang')))
+			});
 		} catch (e) {
 			// Submitting again retries — an unconfirmed row just gets a fresh token.
 			console.error('add-place link email failed', e);

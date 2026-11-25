@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import { _, locale } from 'svelte-i18n';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Spinner } from '$lib/components/ui/spinner';
@@ -20,18 +21,18 @@
 </script>
 
 <svelte:head>
-	<title>Welcher Ort ist dir wichtig? · SPAIA</title>
+	<title>{$_('ort.title')}</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8 px-5 pt-10 pb-8">
 	<header class="flex flex-col gap-4">
-		<h1 class="spaia-display" lang="de">Welcher Ort ist dir wichtig?</h1>
+		<h1 class="spaia-display">{$_('ort.headline')}</h1>
 		<p class="text-[15px] leading-[1.55] text-muted-foreground">
-			Hilf uns, Stadtnatur in Deutschland besser zu verstehen – durch die Insekten, die dort leben.
+			{$_('ort.intro')}
 		</p>
 	</header>
 
-	<div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Art des Ortes">
+	<div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label={$_('ort.typeLabel')}>
 		{#each PLACE_TYPES as type}
 			<button
 				type="button"
@@ -42,28 +43,28 @@
 					{placeType === type.id ? 'border-primary bg-accent text-accent-foreground' : 'border-border bg-card'}
 					{type.id === 'anderer' ? 'col-span-2' : ''}"
 			>
-				<span class="text-xl" aria-hidden="true">{type.emoji}</span>{type.label}
+				<span class="text-xl" aria-hidden="true">{type.emoji}</span>{$_(`ort.type.${type.id}`)}
 			</button>
 		{/each}
 	</div>
 
 	<div class="flex flex-col gap-3">
 		<Button size="lg" class="h-14 w-full text-[14.5px] font-semibold" disabled={!placeType} onclick={addNow}>
-			Ort jetzt hinzufügen
+			{$_('ort.addNow')}
 		</Button>
 		{#if !data.signedIn}
 			<p class="text-center text-[13px] leading-[1.5] text-muted-foreground">
-				Mit deinem SPAIA-Profil kannst du weitere Orte testen und deine Orte weiter beobachten.
+				{$_('ort.signupNote')}
 			</p>
 		{/if}
 	</div>
 
 	<section class="flex flex-col gap-4 rounded-xl bg-card p-5">
 		{#if form?.success}
-			<p class="spaia-title text-lg">Link ist unterwegs!</p>
-			<p class="text-[15px] leading-[1.55]">Öffne ihn, wenn du an deinem Ort bist – dann fügst du ihn mit einem Tipp hinzu.</p>
+			<p class="spaia-title text-lg">{$_('ort.sent.title')}</p>
+			<p class="text-[15px] leading-[1.55]">{$_('ort.sent.body')}</p>
 		{:else}
-			<h2 class="spaia-title text-lg">Nicht hier? Wir erinnern dich.</h2>
+			<h2 class="spaia-title text-lg">{$_('ort.remind.title')}</h2>
 			<form
 				method="POST"
 				action="?/remind"
@@ -76,6 +77,7 @@
 					};
 				}}
 			>
+				<input type="hidden" name="lang" value={$locale?.split('-')[0] ?? 'en'} />
 				<input type="hidden" name="place_type" value={placeType ?? ''} />
 				<!-- as a field, not the query: action="?/remind" replaces the page's query string -->
 				<input type="hidden" name="from" value={page.url.searchParams.get('from') ?? ''} />
@@ -85,24 +87,22 @@
 					required
 					autocomplete="email"
 					inputmode="email"
-					placeholder="deine@email.de"
-					aria-label="E-Mail-Adresse"
+					placeholder={$_('ort.remind.placeholder')}
+					aria-label={$_('ort.remind.emailLabel')}
 					class="h-12 text-[15px]"
 				/>
 				{#if form?.error}
 					<p class="text-[13px] text-destructive" role="alert">
-						{form.error === 'invalid'
-							? 'Bitte gib eine gültige E-Mail-Adresse ein.'
-							: 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.'}
+						{form.error === 'invalid' ? $_('ort.remind.invalid') : $_('ort.remind.failed')}
 					</p>
 				{/if}
 				<Button type="submit" variant="outline" size="lg" class="h-12 w-full text-[14.5px] font-semibold" disabled={submitting}>
 					{#if submitting}<Spinner size="sm" />{/if}
-					Link schicken
+					{$_('ort.remind.send')}
 				</Button>
 				<p class="text-[12px] leading-[1.45] text-muted-foreground">
-					Mit dem Link bestätigst du auch deine E-Mail-Adresse. Wir nutzen sie nur dafür.
-					<a href="/privacy" class="underline">Datenschutz</a>
+					{$_('ort.remind.fineprint')}
+					<a href="/privacy" class="underline">{$_('ort.remind.privacy')}</a>
 				</p>
 			</form>
 		{/if}

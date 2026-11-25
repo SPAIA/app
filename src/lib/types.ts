@@ -235,6 +235,11 @@ export interface Session {
 	revision: number;
 	/** Per-session write credential for anonymous sessions — see syncSessionSnapshot. Never exposed on a public read. */
 	write_token: string | null;
+	/** 1–5 mood check, only stored when the observer agreed to share it anonymously. */
+	mood_before: number | null;
+	mood_before_note: string | null;
+	mood_after: number | null;
+	mood_after_note: string | null;
 }
 
 /**
@@ -295,6 +300,7 @@ export interface RedeemCodeUse {
 
 export interface RecentSession {
 	id: string;
+	user_id: string;
 	completed_at: string;
 	duration_min: number;
 	locality: string | null;

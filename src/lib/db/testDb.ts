@@ -77,6 +77,10 @@ CREATE TABLE sessions (
 	claim_email TEXT,
 	revision INTEGER NOT NULL DEFAULT 0,
 	write_token TEXT,
+	mood_before INTEGER,
+	mood_before_note TEXT,
+	mood_after INTEGER,
+	mood_after_note TEXT,
 	last_active_at TEXT
 );
 

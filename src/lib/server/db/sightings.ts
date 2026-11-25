@@ -10,6 +10,7 @@ export async function getRecentSessions(db: D1Database, limit = 30): Promise<Rec
 		.prepare(`
 			SELECT
 				se.id,
+				se.user_id,
 				se.completed_at,
 				se.duration_min,
 				sc.locality,

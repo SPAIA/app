@@ -40,7 +40,12 @@ export const SessionSnapshotSchema = z.object({
 			label: z.string().nullable()
 		})
 	),
-	status: z.enum(['in_progress', 'complete'])
+	status: z.enum(['in_progress', 'complete']),
+	/** Present only when the observer consented to share their mood data anonymously. */
+	moodBefore: z.number().int().min(1).max(5).nullish(),
+	moodBeforeNote: z.string().max(2000).nullish(),
+	moodAfter: z.number().int().min(1).max(5).nullish(),
+	moodAfterNote: z.string().max(2000).nullish()
 });
 
 export type SessionSnapshot = z.infer<typeof SessionSnapshotSchema>;
@@ -71,7 +76,11 @@ export function toSnapshot(s: SessionState): SessionSnapshot | null {
 		// one point that needs the literal union, rather than tightening the
 		// whole store's type for a UI-only concern.
 		creatures: s.otherCreatures as SessionSnapshot['creatures'],
-		status: s.status
+		status: s.status,
+		moodBefore: s.moodShareConsent ? s.moodBefore : null,
+		moodBeforeNote: s.moodShareConsent ? s.moodBeforeNote.trim() || null : null,
+		moodAfter: s.moodShareConsent ? s.moodAfter : null,
+		moodAfterNote: s.moodShareConsent ? s.moodAfterNote.trim() || null : null
 	};
 }
 

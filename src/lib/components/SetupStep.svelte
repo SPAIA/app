@@ -244,8 +244,7 @@
 			// If the background vision read already landed, keep its scene; otherwise fall
 			// back to the spot name for now — uploadPhoto backfills this once it resolves.
 			focalArea: s.focalArea || spotName,
-			startedAt: nowISO(),
-			step: 'observe'
+			step: 'moodBefore'
 		}));
 		persistLocal();
 	}

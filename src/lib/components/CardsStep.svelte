@@ -7,6 +7,7 @@
 	import InsectCard from './InsectCard.svelte';
 	import type { HabitatFeatureCategory, InsectType, SpotSessionComparison, SpotVisionResult, WeatherObservation } from '$lib/types';
 	import { completeSessionSync } from '$lib/session/sync';
+	import MoodFaces from '$lib/components/MoodFaces.svelte';
 	import ChipListEditor from '$lib/components/ChipListEditor.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -234,6 +235,13 @@
 		}
 	}
 
+	// Optional "after" mood check at the bottom of the page. Consent to share
+	// it anonymously is given alongside the save button; skipping discards it.
+	let moodAfter: number | null = $sessionStore.moodAfter;
+	let moodAfterNote = $sessionStore.moodAfterNote;
+	let moodShareConsent = $sessionStore.moodShareConsent;
+	let moodSkipped = false;
+
 	async function saveObservation() {
 		if (saving) return;
 		saving = true;
@@ -251,7 +259,10 @@
 			notes: notes.trim(),
 			windObserved: selectedWind,
 			otherCreatures,
-			focalArea: sceneDescription.trim() || s.focalArea
+			focalArea: sceneDescription.trim() || s.focalArea,
+			moodAfter: moodSkipped ? null : moodAfter,
+			moodAfterNote: moodSkipped ? '' : moodAfterNote,
+			moodShareConsent: !moodSkipped && moodShareConsent
 		}));
 
 		if (isNewSpot && spotId) {
@@ -381,7 +392,7 @@
 				<p class="text-xs font-medium uppercase tracking-widest text-muted-foreground">
 					{$_('cards.whatYouCounted')}
 				</p>
-				<div class="grid grid-cols-2 gap-x-4 gap-y-3">
+				<div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-6 gap-y-3">
 					{#each tappedTypes as insect}
 						<InsectCard name={insect.name} count={insect.count} />
 					{/each}
@@ -644,6 +655,27 @@
 			bind:value={notes}
 		></Textarea>
 	</div>
+
+	{#if !moodSkipped}
+		<div class="flex flex-col gap-3">
+			<div class="flex items-center justify-between gap-2">
+				<h2 class="text-base font-medium text-foreground">{$_('mood.after.title')}</h2>
+				<Button variant="ghost" size="sm" class="text-muted-foreground" onclick={() => (moodSkipped = true)}>
+					{$_('mood.skip')}
+				</Button>
+			</div>
+			<MoodFaces bind:value={moodAfter} label={$_('mood.after.title')} />
+			<div class="flex flex-col gap-1.5">
+				<Label for="mood-after-note" class="text-sm text-muted-foreground">{$_('mood.after.note')}</Label>
+				<Textarea id="mood-after-note" bind:value={moodAfterNote} maxlength={2000} />
+			</div>
+			<p class="text-xs text-muted-foreground">{$_('mood.after.reflect')}</p>
+			<label class="flex items-start gap-2 text-sm text-foreground">
+				<input type="checkbox" bind:checked={moodShareConsent} class="mt-0.5 size-4 shrink-0" />
+				<span>{$_('mood.consent')}</span>
+			</label>
+		</div>
+	{/if}
 
 	<div class="flex flex-col gap-2">
 		<Button variant="default" class="w-full" onclick={saveObservation} disabled={saving || (isNewSpot && !spotName.trim())}>

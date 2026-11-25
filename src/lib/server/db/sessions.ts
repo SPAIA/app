@@ -114,11 +114,11 @@ export async function syncSessionSnapshot(
 	const statements: D1PreparedStatement[] = [
 		db
 			.prepare(`
-				INSERT INTO sessions (id, user_id, space_id, spot_id, weather, weather_observation_id, condition, notes, wind_observed, focal_area, lat, lng, duration_min, started_at, clock_offset_ms, total_count, completed_at, revision, write_token, last_active_at)
+				INSERT INTO sessions (id, user_id, space_id, spot_id, weather, weather_observation_id, condition, notes, wind_observed, focal_area, lat, lng, duration_min, started_at, clock_offset_ms, total_count, completed_at, revision, write_token, mood_before, mood_before_note, mood_after, mood_after_note, last_active_at)
 				-- space_id follows the spot's current space rather than the client's
 				-- copy, so an offline session synced after its spot was moved to
 				-- another space still lands in the new one.
-				VALUES (?, ?, COALESCE((SELECT space_id FROM spots WHERE id = ?), ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+				VALUES (?, ?, COALESCE((SELECT space_id FROM spots WHERE id = ?), ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
 				ON CONFLICT(id) DO UPDATE SET
 					user_id = excluded.user_id,
 					space_id = excluded.space_id,
@@ -143,6 +143,10 @@ export async function syncSessionSnapshot(
 					total_count = excluded.total_count,
 					completed_at = COALESCE(sessions.completed_at, excluded.completed_at),
 					revision = excluded.revision,
+					mood_before = excluded.mood_before,
+					mood_before_note = excluded.mood_before_note,
+					mood_after = excluded.mood_after,
+					mood_after_note = excluded.mood_after_note,
 					last_active_at = excluded.last_active_at
 				WHERE excluded.revision >= sessions.revision
 			`)
@@ -166,7 +170,11 @@ export async function syncSessionSnapshot(
 				totalCount,
 				completedAt,
 				snapshot.revision,
-				snapshot.writeToken
+				snapshot.writeToken,
+				snapshot.moodBefore ?? null,
+				snapshot.moodBeforeNote ?? null,
+				snapshot.moodAfter ?? null,
+				snapshot.moodAfterNote ?? null
 			),
 		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(snapshot.id),
 		...snapshot.sightings.map((tap) =>
@@ -343,4 +351,38 @@ export async function completeExpiredSessions(db: D1Database): Promise<number> {
 	}
 
 	return expired.length;
+}
+
+/** The owner and spot of a session, or null if it doesn't exist. */
+export async function getSessionOwner(
+	db: D1Database,
+	sessionId: string
+): Promise<{ user_id: string; spot_id: number | null } | null> {
+	return db
+		.prepare('SELECT user_id, spot_id FROM sessions WHERE id = ?')
+		.bind(sessionId)
+		.first<{ user_id: string; spot_id: number | null }>();
+}
+
+/**
+ * Hard-deletes an observation with its sightings, creatures and photo rows,
+ * then recomputes the spot's aggregates. Returns the R2 keys of the removed
+ * photos so the caller can delete the objects too.
+ */
+export async function deleteSession(db: D1Database, sessionId: string, spotId: number | null): Promise<string[]> {
+	const media = await db
+		.prepare("SELECT r2_key FROM media WHERE entity_type = 'session' AND entity_id = ?")
+		.bind(sessionId)
+		.all<{ r2_key: string }>();
+
+	const statements: D1PreparedStatement[] = [
+		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(sessionId),
+		db.prepare('DELETE FROM session_creatures WHERE session_id = ?').bind(sessionId),
+		db.prepare("DELETE FROM media WHERE entity_type = 'session' AND entity_id = ?").bind(sessionId),
+		db.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId)
+	];
+	if (spotId !== null) statements.push(...recomputeSpotAggregates(db, spotId));
+	await db.batch(statements);
+
+	return media.results.map((m) => m.r2_key);
 }

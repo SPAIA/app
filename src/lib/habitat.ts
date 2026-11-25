@@ -1,4 +1,4 @@
-/** One visible habitat feature the model picked out, e.g. { emoji: '🌸', text: 'Viele Blüten' }. */
+/** One visible habitat feature the model picked out, e.g. { emoji: '🌸', text: 'Lots of blossoms' }. */
 export interface HabitatFeature {
 	emoji: string;
 	text: string;
@@ -11,11 +11,11 @@ export interface HabitatRead {
 }
 
 /**
- * Fixed bands rather than a model-written verdict, so the same score always
+ * Fixed bands (returned as i18n keys) rather than a model-written verdict, so the same score always
  * reads the same way.
  */
 export function habitatSignal(score: number): string {
-	if (score >= 70) return 'Starkes Habitat-Signal';
-	if (score >= 40) return 'Mittleres Habitat-Signal';
-	return 'Schwaches Habitat-Signal';
+	if (score >= 70) return 'habitat.signal.strong';
+	if (score >= 40) return 'habitat.signal.medium';
+	return 'habitat.signal.weak';
 }

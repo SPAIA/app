@@ -250,6 +250,9 @@
 				<Button variant="default" class="w-full" onclick={startObserving}>
 					{$_('space.cta.observe')}
 				</Button>
+				<Button variant="outline" class="w-full" href="/spot/{selectedSpot.slug}">
+					{$_('explore.spot.details')}
+				</Button>
 				<Button variant="ghost" size="sm" class="w-full" onclick={closeCard}>
 					{$_('explore.spot.close')}
 				</Button>
