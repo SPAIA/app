@@ -1,4 +1,5 @@
 import type { D1Database } from '$lib/server/db/d1';
+import type { WorkersAI } from '$lib/server/voice/workersAi';
 import type { AnalyticsEngineDataset, R2Bucket } from '@cloudflare/workers-types';
 
 declare global {
@@ -26,6 +27,7 @@ declare global {
 				AVATARS: R2Bucket;
 				MEDIA: R2Bucket;
 				ANALYTICS: AnalyticsEngineDataset;
+				AI: WorkersAI;
 				BETTER_AUTH_SECRET: string;
 				BETTER_AUTH_URL: string;
 				RESEND_API_KEY: string;

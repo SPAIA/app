@@ -6,6 +6,7 @@ import { getAllSessionsForExport } from '$lib/server/db/sessions';
 import { getAllSightingsForExport, getJoinedObservationsForExport } from '$lib/server/db/sightings';
 import { getAllWeatherObservationsForExport } from '$lib/server/db/weather';
 import { getAllEmailSignupsForExport } from '$lib/server/db/emailSignups';
+import { getAllVoiceUtterancesForExport } from '$lib/server/db/voiceUtterances';
 import { toCsv } from '$lib/server/csv';
 
 const EXPORTS = {
@@ -14,7 +15,8 @@ const EXPORTS = {
 	sightings: getAllSightingsForExport,
 	weather_observations: getAllWeatherObservationsForExport,
 	observations: getJoinedObservationsForExport,
-	email_signups: getAllEmailSignupsForExport
+	email_signups: getAllEmailSignupsForExport,
+	voice_utterances: getAllVoiceUtterancesForExport
 } as const;
 
 type ExportTable = keyof typeof EXPORTS;

@@ -6,3 +6,5 @@ node_modules
 .dev.vars
 backups
 .vitest
+# Voice detector runtime, copied from node_modules by scripts/copy-vad-assets.mjs
+static/vad

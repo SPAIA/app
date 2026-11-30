@@ -76,6 +76,42 @@ export class SessionWriteForbiddenError extends Error {}
  * completed sync safe: it can never double-apply observed minutes,
  * duplicate sightings/creatures, or bump a streak twice.
  */
+/**
+ * The write rule for an existing session: its signed-in owner, or — while
+ * it's still anonymous — whoever holds its write_token. Shared by the
+ * snapshot sync and anything else that writes on a session's behalf (voice
+ * uploads).
+ */
+function canWriteSession(
+	session: { user_id: string; write_token: string | null },
+	writeToken: string | null,
+	authUserId: string | null
+): boolean {
+	const ownedByRealUser = !session.user_id.startsWith('anon:');
+	return ownedByRealUser
+		? authUserId === session.user_id
+		: session.write_token != null && session.write_token === writeToken;
+}
+
+/**
+ * Checks a caller may write to session `sessionId`. 'missing' means the
+ * session hasn't reached the server yet (its first sync is still pending),
+ * which callers should treat as retry-later, not as forbidden.
+ */
+export async function authorizeSessionWrite(
+	db: D1Database,
+	sessionId: string,
+	writeToken: string | null,
+	authUserId: string | null
+): Promise<'ok' | 'missing' | 'forbidden'> {
+	const session = await db
+		.prepare('SELECT user_id, write_token FROM sessions WHERE id = ?')
+		.bind(sessionId)
+		.first<{ user_id: string; write_token: string | null }>();
+	if (!session) return 'missing';
+	return canWriteSession(session, writeToken, authUserId) ? 'ok' : 'forbidden';
+}
+
 export async function syncSessionSnapshot(
 	db: D1Database,
 	snapshot: SessionSnapshot,
@@ -87,11 +123,9 @@ export async function syncSessionSnapshot(
 		.first<{ completed_at: string | null; revision: number; user_id: string; write_token: string | null }>();
 
 	if (existing) {
-		const ownedByRealUser = !existing.user_id.startsWith('anon:');
-		const authorized = ownedByRealUser
-			? authUserId === existing.user_id
-			: existing.write_token != null && existing.write_token === snapshot.writeToken;
-		if (!authorized) throw new SessionWriteForbiddenError(`Not authorized to write session ${snapshot.id}`);
+		if (!canWriteSession(existing, snapshot.writeToken, authUserId)) {
+			throw new SessionWriteForbiddenError(`Not authorized to write session ${snapshot.id}`);
+		}
 
 		// A newer snapshot already landed — silently drop this one rather than regress the session.
 		if (snapshot.revision < existing.revision) return;
@@ -365,24 +399,32 @@ export async function getSessionOwner(
 }
 
 /**
- * Hard-deletes an observation with its sightings, creatures and photo rows,
- * then recomputes the spot's aggregates. Returns the R2 keys of the removed
- * photos so the caller can delete the objects too.
+ * Hard-deletes an observation with its sightings, creatures, photo rows and
+ * voice recordings, then recomputes the spot's aggregates. Returns the R2
+ * keys of the removed photos and recordings so the caller can delete the
+ * objects too.
  */
 export async function deleteSession(db: D1Database, sessionId: string, spotId: number | null): Promise<string[]> {
-	const media = await db
-		.prepare("SELECT r2_key FROM media WHERE entity_type = 'session' AND entity_id = ?")
-		.bind(sessionId)
-		.all<{ r2_key: string }>();
+	const [media, voice] = await Promise.all([
+		db
+			.prepare("SELECT r2_key FROM media WHERE entity_type = 'session' AND entity_id = ?")
+			.bind(sessionId)
+			.all<{ r2_key: string }>(),
+		db
+			.prepare('SELECT r2_key FROM voice_utterances WHERE session_id = ? AND r2_key IS NOT NULL')
+			.bind(sessionId)
+			.all<{ r2_key: string }>()
+	]);
 
 	const statements: D1PreparedStatement[] = [
 		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(sessionId),
 		db.prepare('DELETE FROM session_creatures WHERE session_id = ?').bind(sessionId),
 		db.prepare("DELETE FROM media WHERE entity_type = 'session' AND entity_id = ?").bind(sessionId),
+		db.prepare('DELETE FROM voice_utterances WHERE session_id = ?').bind(sessionId),
 		db.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId)
 	];
 	if (spotId !== null) statements.push(...recomputeSpotAggregates(db, spotId));
 	await db.batch(statements);
 
-	return media.results.map((m) => m.r2_key);
+	return [...media.results, ...voice.results].map((m) => m.r2_key);
 }

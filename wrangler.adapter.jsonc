@@ -1,0 +1,14 @@
+// Read only by @sveltejs/adapter-cloudflare at build time (see svelte.config.js).
+// The adapter writes its generated worker to `main`, deleting what was there.
+// wrangler.jsonc's `main` is our hand-written worker/index.ts, which wraps the
+// generated worker to add the cron handler, so the adapter gets this file
+// instead. Deploys and dev bindings still come from wrangler.jsonc.
+{
+	"name": "bugmeister",
+	"compatibility_date": "2024-09-23",
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": {
+		"directory": ".svelte-kit/cloudflare",
+		"binding": "ASSETS"
+	}
+}

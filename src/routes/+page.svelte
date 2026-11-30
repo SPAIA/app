@@ -54,8 +54,9 @@
 				{$_('landing.patch.cta')}
 			</Button>
 			<figure class="flex flex-col gap-3">
-				<div class="overflow-hidden rounded-2xl bg-secondary">
-					<img src="/habitat-patch.svg" alt={$_('landing.patch.imageAlt')} width="360" height="280" class="h-auto w-full" />
+				<div class="relative overflow-hidden rounded-2xl bg-secondary">
+					<img src="/habitat-patch.png" alt={$_('landing.patch.imageAlt')} width="1000" height="1000" class="h-auto w-full" />
+					<span class="pointer-events-none absolute right-3 bottom-3 rounded bg-background/90 px-2 py-1 text-[11px] leading-none font-medium tracking-wide text-muted-foreground">AI</span>
 				</div>
 				<figcaption class="text-[13px] leading-[1.5] text-muted-foreground">{$_('landing.patch.caption')}</figcaption>
 			</figure>

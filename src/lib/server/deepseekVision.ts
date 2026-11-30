@@ -1,4 +1,5 @@
 import type { HabitatFeatureCategory, PlantRank, SpotVisionResult } from '$lib/types';
+import { bytesToBase64 } from '$lib/server/base64';
 
 const PLANT_RANKS: PlantRank[] = ['family', 'genus', 'species', 'type'];
 const HABITAT_FEATURE_CATEGORIES: HabitatFeatureCategory[] = [
@@ -223,15 +224,5 @@ function parseVisionResult(content: string): SpotVisionResult {
 }
 
 export function toDataUri(buffer: ArrayBuffer, mimeType: string): string {
-	return `data:${mimeType};base64,${arrayBufferToBase64(buffer)}`;
-}
-
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-	let binary = '';
-	const bytes = new Uint8Array(buffer);
-	const chunkSize = 0x8000;
-	for (let i = 0; i < bytes.length; i += chunkSize) {
-		binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-	}
-	return btoa(binary);
+	return `data:${mimeType};base64,${bytesToBase64(new Uint8Array(buffer))}`;
 }

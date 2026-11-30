@@ -40,4 +40,10 @@
       "dataset": "bugmeister_events",
     },
   ],
+  // Workers AI — Smart Turn (end-of-turn detection) and Whisper (speech-to-text)
+  // for hands-free voice ID. Always remote, so local dev calls are billed too.
+  "ai": {
+    "binding": "AI",
+    "remote": true,
+  },
 }

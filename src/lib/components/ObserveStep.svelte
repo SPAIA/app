@@ -7,6 +7,8 @@
 	import { insectImage } from '$lib/insectImage';
 	import type { InsectType } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
+	import VoiceCapture from '$lib/components/VoiceCapture.svelte';
+	import { isVoiceBetaEnabled } from '$lib/voice/beta';
 
 	export let insectTypes: InsectType[] = [];
 
@@ -16,9 +18,12 @@
 	let elapsedSeconds = 0;
 	let interval: ReturnType<typeof setInterval>;
 	let buttonScales: Record<string, number> = {};
+	/** Voice ID is in testing — only shown on devices that opted in with ?voice=1. */
+	let voiceEnabled = false;
 
 	onMount(() => {
 		interval = setInterval(tick, 1000);
+		voiceEnabled = isVoiceBetaEnabled();
 	});
 
 	onDestroy(() => {
@@ -158,6 +163,10 @@
 				<strong class="text-foreground">{$sessionStore.totalCount}</strong>
 			</span>
 		</div>
+
+		{#if voiceEnabled}
+			<VoiceCapture />
+		{/if}
 
 		<!-- Sync status: never let the observer believe a count is safely saved when it isn't yet. -->
 		{#if $sessionStore.syncStatus === 'error'}

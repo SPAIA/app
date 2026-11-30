@@ -24,6 +24,11 @@
 			table: 'email_signups',
 			label: 'Email signups',
 			description: 'Addresses left on no-account pages (e.g. /naturlabor), with the page they came from.'
+		},
+		{
+			table: 'voice_utterances',
+			label: 'Voice utterances',
+			description: 'Every spoken utterance from voice counts — timing, how it ended, Smart Turn answers, transcript. No audio.'
 		}
 	];
 </script>
@@ -42,6 +47,26 @@
 		</Card.Header>
 		<Card.Footer>
 			<Button href="/admin/habitat-eval" variant="outline">Open</Button>
+		</Card.Footer>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>Voice recordings</Card.Title>
+			<Card.Description>Listen to what observers said during voice counts, with transcripts and how each utterance ended.</Card.Description>
+		</Card.Header>
+		<Card.Footer>
+			<Button href="/admin/voice" variant="outline">Open</Button>
+		</Card.Footer>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>Species cards (preview)</Card.Title>
+			<Card.Description>Mock-up of the end-of-count screen for voice IDs: museum specimen photos, the nearest specimen to a spot, the season, and 3D models for every insect group.</Card.Description>
+		</Card.Header>
+		<Card.Footer>
+			<Button href="/admin/species-preview" variant="outline">Open</Button>
 		</Card.Footer>
 	</Card.Root>
 
