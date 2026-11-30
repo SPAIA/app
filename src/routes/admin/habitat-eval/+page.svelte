@@ -78,6 +78,7 @@
 			<form method="POST" action="?/import" use:enhance>
 				<Button type="submit" variant="outline">Import session photos</Button>
 			</form>
+			<Button href="/admin/habitat-eval/upload" variant="outline">Upload photos</Button>
 			<form method="POST" action="?/pairs" use:enhance>
 				<Button type="submit" variant="outline" disabled={!included.length}>Generate consecutive pairs</Button>
 			</form>
@@ -86,7 +87,8 @@
 
 	{#if !data.spots.length}
 		<p class="text-sm text-muted-foreground">
-			Nothing enrolled yet. “Import session photos” adds every session photo at spots with more than one.
+			Nothing enrolled yet. “Import session photos” adds every session photo at spots with more than one; “Upload
+			photos” adds photos from your computer.
 		</p>
 	{/if}
 

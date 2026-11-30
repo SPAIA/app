@@ -3,10 +3,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestDb, type TestD1Database } from './testDb';
 import {
 	addControlPair,
+	enrolUploadedPhoto,
+	findUploadedDuplicate,
 	generateConsecutivePairs,
 	getOverview,
 	importSessionPhotos,
 	listFeatures,
+	listUploadSpots,
 	nextUnlabelledItem,
 	saveItem,
 	updateFeature
@@ -19,7 +22,12 @@ let db: TestD1Database;
 
 beforeEach(() => {
 	db = createTestDb();
-	db.raw.exec(`CREATE TABLE media (id TEXT PRIMARY KEY, entity_type TEXT, entity_id TEXT, created_at TEXT)`);
+	db.raw.exec(`
+		CREATE TABLE media (
+			id TEXT PRIMARY KEY, entity_type TEXT, entity_id TEXT, media_type TEXT, r2_key TEXT, mime_type TEXT,
+			bytes INTEGER, width INTEGER, height INTEGER, label TEXT, notes TEXT, uploaded_by TEXT, created_at TEXT
+		)
+	`);
 	db.raw.exec(MIGRATION);
 	db.raw.exec(`
 		INSERT INTO spots (id, name, slug) VALUES (1, 'Meadow', 'meadow'), (2, 'Lonely', 'lonely');
@@ -100,5 +108,66 @@ describe('habitat eval set', () => {
 		await labelAll('m1');
 		const other = await getOverview(db, 'someone-else');
 		expect(other.items.find((i) => i.media_id === 'm1')!.labelled).toBe(0);
+	});
+
+	describe('uploaded photos', () => {
+		const upload = (mediaId: string, spotId: number, capturedAt: string, bytes = 1000) =>
+			enrolUploadedPhoto(db, {
+				mediaId,
+				spotId,
+				capturedAt,
+				viewpoint: 'fixed',
+				mimeType: 'image/jpeg',
+				bytes,
+				width: 4000,
+				height: 3000,
+				fileName: 'IMG_0001.jpg',
+				uploadedBy: ME
+			});
+
+		it('enrols the upload, and the session photo the import skipped at a one-visit spot', async () => {
+			await upload('u1', 2, '2026-11-20T09:00:00.000Z');
+			const { spots, items } = await getOverview(db, ME);
+			expect(spots.map((s) => s.spot_id)).toEqual([2]);
+			expect(items.map((i) => i.media_id)).toEqual(['m4', 'u1']);
+			const media = db.raw.prepare("SELECT entity_type, entity_id, media_type, label FROM media WHERE id = 'u1'").get();
+			expect(media).toEqual({ entity_type: 'spot', entity_id: '2', media_type: 'gallery', label: 'habitat_eval' });
+			const item = db.raw.prepare("SELECT session_id, viewpoint FROM eval_items WHERE media_id = 'u1'").get();
+			expect(item).toEqual({ session_id: null, viewpoint: 'fixed' });
+		});
+
+		it('slots a backdated upload into capture order for pairing', async () => {
+			await importSessionPhotos(db);
+			await upload('u1', 1, '2026-09-02T18:00:00.000Z');
+			await generateConsecutivePairs(db);
+			const { pairs } = await getOverview(db, ME);
+			expect(pairs.map((p) => [p.from_media_id, p.to_media_id])).toEqual([
+				['m1', 'm3'],
+				['m3', 'u1'],
+				['u1', 'm2']
+			]);
+		});
+
+		it('spots a re-sent file by capture time and size', async () => {
+			await upload('u1', 2, '2026-11-20T09:00:00.000Z', 1234);
+			expect(await findUploadedDuplicate(db, 2, '2026-11-20T09:00:00.000Z', 1234)).toBe('u1');
+			expect(await findUploadedDuplicate(db, 2, '2026-11-20T09:00:00.000Z', 999)).toBeNull();
+			expect(await findUploadedDuplicate(db, 1, '2026-11-20T09:00:00.000Z', 1234)).toBeNull();
+		});
+
+		it('leaves nothing behind when the enrolment fails', async () => {
+			await upload('u1', 2, '2026-11-20T09:00:00.000Z');
+			// Same media id again: the media insert hits the primary key and the whole batch rolls back.
+			await expect(upload('u1', 1, '2026-11-21T09:00:00.000Z')).rejects.toThrow();
+			expect(db.raw.prepare("SELECT COUNT(*) AS n FROM eval_spots WHERE spot_id = 1").get()).toEqual({ n: 0 });
+		});
+
+		it('lists enrolled spots first in the picker', async () => {
+			await upload('u1', 2, '2026-11-20T09:00:00.000Z');
+			expect((await listUploadSpots(db)).map((s) => [s.name, s.enrolled])).toEqual([
+				['Lonely', 2],
+				['Meadow', 0]
+			]);
+		});
 	});
 });

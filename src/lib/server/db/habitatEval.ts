@@ -127,6 +127,91 @@ export async function addControlPair(db: D1Database, mediaId: string): Promise<n
 		.first<number>('id');
 }
 
+export interface UploadSpot {
+	id: number;
+	name: string;
+	enrolled: number;
+}
+
+/** Every spot, the ones already in the eval set first, for the upload picker. */
+export async function listUploadSpots(db: D1Database): Promise<UploadSpot[]> {
+	const { results } = await db
+		.prepare(`
+			SELECT sp.id, COALESCE(sp.name, sp.slug, 'Spot ' || sp.id) AS name,
+				(SELECT COUNT(*) FROM eval_items i WHERE i.spot_id = sp.id) AS enrolled
+			FROM spots sp ORDER BY enrolled > 0 DESC, name COLLATE NOCASE
+		`)
+		.all<UploadSpot>();
+	return results;
+}
+
+/**
+ * A photo already enrolled at this spot with the same capture time and file
+ * size: almost certainly the same file, sent again after a half-finished
+ * upload. Checked before anything is written so a retry is harmless.
+ */
+export async function findUploadedDuplicate(
+	db: D1Database,
+	spotId: number,
+	capturedAt: string,
+	bytes: number
+): Promise<string | null> {
+	return db
+		.prepare(`
+			SELECT i.media_id FROM eval_items i JOIN media m ON m.id = i.media_id
+			WHERE i.spot_id = ? AND i.captured_at = ? AND m.bytes = ?
+		`)
+		.bind(spotId, capturedAt, bytes)
+		.first<string>('media_id');
+}
+
+/**
+ * Records a photo uploaded straight into the eval set, with no observation
+ * session behind it. The media row hangs off the spot as a 'gallery' item
+ * labelled 'habitat_eval': public spot pages only ever read the spot's
+ * header_image, so these stay out of the app.
+ *
+ * Also enrols the spot's session photos, so a spot with a single visit photo
+ * (which the session import skips) still pairs with the uploads. One batch,
+ * so a failure leaves neither the media row nor the enrolment behind.
+ */
+export async function enrolUploadedPhoto(
+	db: D1Database,
+	p: {
+		mediaId: string;
+		spotId: number;
+		capturedAt: string;
+		viewpoint: Viewpoint;
+		mimeType: string;
+		bytes: number;
+		width: number | null;
+		height: number | null;
+		fileName: string | null;
+		uploadedBy: string;
+	}
+): Promise<void> {
+	await db.batch([
+		db
+			.prepare(`
+				INSERT INTO media (id, entity_type, entity_id, media_type, r2_key, mime_type, bytes, width, height, label, notes, uploaded_by)
+				VALUES (?, 'spot', ?, 'gallery', ?, ?, ?, ?, ?, 'habitat_eval', ?, ?)
+			`)
+			.bind(p.mediaId, String(p.spotId), p.mediaId, p.mimeType, p.bytes, p.width, p.height, p.fileName, p.uploadedBy),
+		db
+			.prepare('INSERT INTO eval_items (media_id, spot_id, session_id, captured_at, viewpoint) VALUES (?, ?, NULL, ?, ?)')
+			.bind(p.mediaId, p.spotId, p.capturedAt, p.viewpoint),
+		db.prepare('INSERT OR IGNORE INTO eval_spots (spot_id) VALUES (?)').bind(p.spotId),
+		db
+			.prepare(`
+				INSERT OR IGNORE INTO eval_items (media_id, spot_id, session_id, captured_at)
+				SELECT m.id, se.spot_id, se.id, COALESCE(se.started_at, m.created_at)
+				FROM media m JOIN sessions se ON m.entity_type = 'session' AND se.id = m.entity_id
+				WHERE se.spot_id = ?
+			`)
+			.bind(p.spotId)
+	]);
+}
+
 export async function setSpotSplit(db: D1Database, spotId: number, split: Split): Promise<void> {
 	await db.prepare('UPDATE eval_spots SET split = ? WHERE spot_id = ?').bind(split, spotId).run();
 }
