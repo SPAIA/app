@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSystemPrompt, parsePrediction, predictionSchema, type SnapshotFeature } from './habitatEvalModel';
-import { scoreRun, type ReferenceLabel } from './habitatEvalScore';
+import { majorityVote, runConsistency, scoreRun, type ReferenceLabel } from './habitatEvalScore';
 
 const greenness = [
 	{ id: 'green', label: 'Green' },
@@ -106,5 +106,46 @@ describe('scoreRun', () => {
 		const s = scoreRun(FEATURES, predictions, [label('a', 'grass_long', 'present', 'green')]);
 		expect(s.totals).toMatchObject({ bothPresent: 1, conditionCompared: 0 });
 		expect(s.disagreements).toEqual([]);
+	});
+});
+
+describe('repeat runs', () => {
+	const run = (grass: object, stones: object = { evidence: '', presence: 'absent', condition: null }) => {
+		const p = parsePrediction(FEATURES, answer(grass, stones));
+		if (typeof p === 'string') throw new Error(p);
+		return p;
+	};
+	const present = (condition: string, evidence = '') => ({ evidence, presence: 'present', condition });
+	const runs = [
+		new Map([['a', run(present('green', 'first'))], ['b', run({ presence: 'absent', condition: null })]]),
+		new Map([['a', run(present('mixed', 'second'))], ['b', run(present('green'))]]),
+		new Map([['a', run(present('mixed', 'third'))], ['b', run({ presence: 'absent', condition: null })]])
+	];
+
+	it('measures how often runs agree with each other', () => {
+		const c = runConsistency(FEATURES, runs);
+		expect(c.photos).toBe(2);
+		const grass = c.features.find((f) => f.featureId === 'grass_long')!;
+		// a: 3 of 3 pairs agree; b: absent/present/absent agrees in 1 of 3 pairs
+		expect(grass).toMatchObject({ pairs: 6, pairsAgree: 4, unanimous: 1, allPresent: 1, conditionUnanimous: 0 });
+		expect(c.features.find((f) => f.featureId === 'stones')).toMatchObject({ pairs: 6, pairsAgree: 6, unanimous: 2 });
+	});
+
+	it('takes the majority presence and, among those runs, the majority condition', () => {
+		const v = majorityVote(FEATURES, runs);
+		expect(v.get('a')!.features.grass_long).toEqual({ evidence: 'second', presence: 'present', condition: 'mixed' });
+		expect(v.get('b')!.features.grass_long).toMatchObject({ presence: 'absent', condition: null });
+	});
+
+	it('falls back to unknown or unclear on a tie, and skips photos a run missed', () => {
+		const two = [
+			new Map([['a', run(present('green'))], ['c', run(present('green'))]]),
+			new Map([['a', run({ presence: 'absent', condition: null })]])
+		];
+		const v = majorityVote(FEATURES, two);
+		expect(v.get('a')!.features.grass_long).toMatchObject({ presence: 'unknown', condition: null });
+		expect(v.has('c')).toBe(false);
+		const tied = majorityVote(FEATURES, [new Map([['a', run(present('green'))]]), new Map([['a', run(present('mixed'))]])]);
+		expect(tied.get('a')!.features.grass_long).toMatchObject({ presence: 'present', condition: 'unclear' });
 	});
 });

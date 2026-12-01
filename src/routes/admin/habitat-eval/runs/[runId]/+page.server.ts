@@ -44,6 +44,8 @@ export const load: PageServerLoad = async ({ locals, platform, params, url }) =>
 		run: {
 			id: run.id,
 			model: run.model,
+			provider: run.provider,
+			notes: run.notes,
 			prompt_version: run.prompt_version,
 			// SQLite's datetime('now') is UTC without a zone marker.
 			created_at: `${run.created_at.replace(' ', 'T')}Z`,

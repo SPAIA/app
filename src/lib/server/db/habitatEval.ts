@@ -494,8 +494,10 @@ function pickNext<T>(queue: { id: T; labelled: number }[], after: T | undefined)
 export interface RunSummary {
 	id: string;
 	model: string;
+	provider: string;
 	prompt_version: string;
 	settings: string;
+	notes: string | null;
 	created_at: string;
 	predictions: number;
 	errors: number;
@@ -504,7 +506,7 @@ export interface RunSummary {
 export async function listRuns(db: D1Database): Promise<RunSummary[]> {
 	const { results } = await db
 		.prepare(`
-			SELECT r.id, r.model, r.prompt_version, r.settings, r.created_at,
+			SELECT r.id, r.model, r.provider, r.prompt_version, r.settings, r.notes, r.created_at,
 				COUNT(p.id) AS predictions, COALESCE(SUM(p.error IS NOT NULL), 0) AS errors
 			FROM eval_runs r LEFT JOIN eval_predictions p ON p.run_id = r.id
 			GROUP BY r.id ORDER BY r.created_at DESC

@@ -1,0 +1,17 @@
+{
+	// Scripts here run under plain Node (type stripping), outside SvelteKit's
+	// tsconfig. This gives editors the same settings Node uses.
+	"compilerOptions": {
+		"target": "es2024",
+		"lib": ["es2024", "esnext.collection", "dom"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"noEmit": true,
+		"strict": true,
+		"skipLibCheck": true,
+		"types": ["node"]
+	},
+	"include": ["*.ts"]
+}

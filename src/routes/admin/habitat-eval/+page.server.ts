@@ -25,7 +25,15 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 		...overview,
 		featureCount: features.length,
 		// SQLite's datetime('now') is UTC without a zone marker.
-		runs: runs.map((r) => ({ ...r, created_at: `${r.created_at.replace(' ', 'T')}Z` }))
+		runs: runs.map((r) => {
+			const majorityOf = (JSON.parse(r.settings) as { majority_of?: string[] }).majority_of?.length;
+			return {
+				...r,
+				created_at: `${r.created_at.replace(' ', 'T')}Z`,
+				// A majority run's notes list every run id; the count is enough here.
+				note: majorityOf ? `majority of ${majorityOf} runs` : r.notes
+			};
+		})
 	};
 };
 

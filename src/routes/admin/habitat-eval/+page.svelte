@@ -101,7 +101,10 @@
 						href={`/admin/habitat-eval/runs/${encodeURIComponent(run.id)}`}
 						class="flex flex-wrap items-baseline justify-between gap-2 border-t py-2 first:border-0 hover:bg-muted/50"
 					>
-						<span class="font-mono text-[13px]">{run.model}</span>
+						<span class="flex flex-wrap items-baseline gap-2">
+							<span class="font-mono text-[13px]">{run.provider}/{run.model}</span>
+							{#if run.note}<Badge variant={run.note.startsWith('majority') ? 'default' : 'outline'}>{run.note}</Badge>{/if}
+						</span>
 						<span class="font-mono text-[11px] tabular text-muted-foreground">
 							{formatCapturedAt(run.created_at)} · {run.prompt_version} · {run.predictions} photos{run.errors
 								? ` · ${run.errors} errors`

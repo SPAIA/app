@@ -62,10 +62,11 @@
 		<a href="/admin/habitat-eval" class="text-sm text-muted-foreground">← Habitat eval</a>
 		<h1 class="text-2xl font-semibold">Model run</h1>
 		<p class="font-mono text-[13px] tabular text-muted-foreground">
-			{data.run.model} · {formatCapturedAt(data.run.created_at)} UTC · prompt {data.run.prompt_version}
+			{data.run.provider}/{data.run.model} · {formatCapturedAt(data.run.created_at)} UTC · prompt {data.run.prompt_version}
 			{#if data.run.settings.effort}· effort {data.run.settings.effort}{/if}
 			· {data.predicted} photos
 		</p>
+		{#if data.run.notes}<p class="text-sm text-muted-foreground">{data.run.notes}</p>{/if}
 	</div>
 
 	<Card.Root>
