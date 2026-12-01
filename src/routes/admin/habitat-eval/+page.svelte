@@ -8,7 +8,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import { cn } from '$lib/utils';
-	import { SPLIT_VALUES, formatCapturedAt, mediaUrl, parseQualityFlags } from '$lib/habitatEval';
+	import { RUBRIC_PDF_URL, SPLIT_VALUES, formatCapturedAt, mediaUrl, parseQualityFlags } from '$lib/habitatEval';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -55,7 +55,8 @@
 			<Card.Title>Your progress</Card.Title>
 			<Card.Description>
 				{data.featureCount} active features ·
-				<a href="/admin/habitat-eval/features" class="underline underline-offset-4">edit feature list</a>
+				<a href="/admin/habitat-eval/features" class="underline underline-offset-4">edit feature list</a> ·
+				<a href={RUBRIC_PDF_URL} target="_blank" rel="noreferrer" class="underline underline-offset-4">labelling rubric (PDF)</a>
 			</Card.Description>
 		</Card.Header>
 		<Card.Content class="flex flex-wrap gap-8">
@@ -83,6 +84,33 @@
 				<Button type="submit" variant="outline" disabled={!included.length}>Generate consecutive pairs</Button>
 			</form>
 		</Card.Footer>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>Model runs</Card.Title>
+			<Card.Description>
+				Models labelling the same photos, scored against your labels. Start one with
+				<code class="font-mono text-[13px]">npm run eval:run -- --remote</code>.
+			</Card.Description>
+		</Card.Header>
+		{#if data.runs.length}
+			<Card.Content class="flex flex-col">
+				{#each data.runs as run (run.id)}
+					<a
+						href={`/admin/habitat-eval/runs/${encodeURIComponent(run.id)}`}
+						class="flex flex-wrap items-baseline justify-between gap-2 border-t py-2 first:border-0 hover:bg-muted/50"
+					>
+						<span class="font-mono text-[13px]">{run.model}</span>
+						<span class="font-mono text-[11px] tabular text-muted-foreground">
+							{formatCapturedAt(run.created_at)} · {run.prompt_version} · {run.predictions} photos{run.errors
+								? ` · ${run.errors} errors`
+								: ''}
+						</span>
+					</a>
+				{/each}
+			</Card.Content>
+		{/if}
 	</Card.Root>
 
 	{#if !data.spots.length}

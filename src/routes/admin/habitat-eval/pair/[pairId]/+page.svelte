@@ -2,13 +2,16 @@
 	import { enhance } from '$app/forms';
 	import type { ActionData, PageData } from './$types';
 	import * as Card from '$lib/components/ui/card';
-	import * as Alert from '$lib/components/ui/alert';
+	import WarningCircleIcon from 'phosphor-svelte/lib/WarningCircle';
+	import { cn } from '$lib/utils';
 	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import LabelGrid from '$lib/components/habitatEval/LabelGrid.svelte';
+	import { TOGGLE_ON } from '$lib/components/habitatEval/styles';
 	import {
 		ALIGNMENT_VALUES,
+		conditionLabel,
 		formatCapturedAt,
 		mediaUrl,
 		suggestChange,
@@ -29,10 +32,20 @@
 		{ value: 'uncertain', label: 'Uncertain' }
 	] as const satisfies readonly { value: ChangeType; label: string }[];
 
-	/** This reviewer's current-revision presence label for a feature in one of the two photos. */
-	function photoPresence(mediaId: string, f: EvalFeature): Presence | undefined {
+	/** This reviewer's current-revision label for a feature in one of the two photos. */
+	function photoLabel(mediaId: string, f: EvalFeature) {
 		const l = data.photoLabels.find((x) => x.media_id === mediaId && x.feature_id === f.id);
-		return l && l.feature_revision === f.revision ? l.presence : undefined;
+		return l && l.feature_revision === f.revision ? l : undefined;
+	}
+
+	const photoPresence = (mediaId: string, f: EvalFeature): Presence | undefined => photoLabel(mediaId, f)?.presence;
+
+	/** "present (mostly brown)" — the condition is what a pair most often changes in without anything appearing. */
+	function describe(mediaId: string, f: EvalFeature): string | undefined {
+		const l = photoLabel(mediaId, f);
+		if (!l) return undefined;
+		const c = l.presence === 'present' ? conditionLabel(f, l.condition) : undefined;
+		return c ? `${l.presence} (${c.toLowerCase()})` : l.presence;
 	}
 
 	function initial() {
@@ -65,6 +78,10 @@
 	let saving = $state(false);
 	let formEl: HTMLFormElement;
 	let nextBtn: HTMLButtonElement | null = $state(null);
+	let grid: { focusFirstOpen(): boolean; openCount(): number } | undefined = $state();
+	let alignmentCard: HTMLElement | null = $state(null);
+	// Set when a save is refused; the grid then marks open features red.
+	let showMissing = $state(false);
 
 	$effect.pre(() => {
 		void data.pair.id;
@@ -72,9 +89,22 @@
 		values = init.values;
 		hints = init.hints;
 		alignment = data.pair.alignment;
+		showMissing = false;
 	});
 
 	const done = $derived(data.features.filter((f) => values[f.id]).length);
+	const open = $derived(data.features.length - done);
+	const alignmentMissing = $derived(showMissing && !alignment);
+	// Updates live as the reviewer fills things in, and goes once nothing is left.
+	const openMessage = $derived(
+		!showMissing
+			? null
+			: !alignment
+				? 'Set the alignment first.'
+				: alignment !== 'not_comparable' && open > 0
+					? `${open} feature${open === 1 ? '' : 's'} still open, marked in red above.`
+					: null
+	);
 
 	function onKeydown(e: KeyboardEvent) {
 		if (e.key !== 'Enter' || (e.target as HTMLElement | null)?.closest('textarea, button') || !nextBtn) return;
@@ -115,26 +145,33 @@
 		method="POST"
 		action="?/save"
 		bind:this={formEl}
-		use:enhance={() => {
+		use:enhance={({ cancel }) => {
+			// Catch what's missing before the round trip and take the reviewer to it.
+			if (!alignment) {
+				cancel();
+				showMissing = true;
+				alignmentCard?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+				return;
+			}
+			if (alignment !== 'not_comparable' && grid && grid.openCount() > 0) {
+				cancel();
+				showMissing = true;
+				grid.focusFirstOpen();
+				return;
+			}
 			saving = true;
-			return async ({ update }) => {
+			return async ({ result, update }) => {
 				await update({ reset: false });
 				saving = false;
+				if (result.type === 'failure') {
+					showMissing = true;
+					grid?.focusFirstOpen();
+				}
 			};
 		}}
 		class="mx-auto flex w-full max-w-3xl flex-col gap-4"
 	>
-		{#if form?.error}
-			<Alert.Root variant="destructive">
-				<Alert.Description>{form.error}</Alert.Description>
-			</Alert.Root>
-		{:else if form?.saved}
-			<Alert.Root>
-				<Alert.Description>Saved.</Alert.Description>
-			</Alert.Root>
-		{/if}
-
-		<Card.Root>
+		<Card.Root bind:ref={alignmentCard} class={cn(alignmentMissing && 'border-destructive ring-1 ring-destructive')}>
 			<Card.Header>
 				<Card.Title>Alignment</Card.Title>
 				<Card.Description>How far the viewpoint moved between A and B. “Not comparable” skips the features.</Card.Description>
@@ -149,7 +186,7 @@
 					aria-label="Alignment"
 				>
 					{#each ALIGNMENT_VALUES as a (a)}
-						<ToggleGroup.Item value={a}>{a.replace('_', ' ')}</ToggleGroup.Item>
+						<ToggleGroup.Item value={a} class={TOGGLE_ON}>{a.replace('_', ' ')}</ToggleGroup.Item>
 					{/each}
 				</ToggleGroup.Root>
 				{#if alignment}<input type="hidden" name="alignment" value={alignment} />{/if}
@@ -167,10 +204,18 @@
 						Visible change only — not why it changed. Keys: <span class="font-mono">1–6</span> set ·
 						<span class="font-mono">↑ ↓</span> move · <span class="font-mono">Enter</span> save and next
 					</p>
-					<LabelGrid features={data.features} options={CHANGE_OPTIONS} name="change" bind:values {hints}>
+					<LabelGrid
+						bind:this={grid}
+						features={data.features}
+						options={CHANGE_OPTIONS}
+						name="change"
+						bind:values
+						{hints}
+						{showMissing}
+					>
 						{#snippet rowExtra(f)}
-							{@const a = photoPresence(data.pair.from_media_id, f)}
-							{@const b = photoPresence(data.pair.to_media_id, f)}
+							{@const a = describe(data.pair.from_media_id, f)}
+							{@const b = describe(data.pair.to_media_id, f)}
 							{#if a || b}
 								<span class="font-mono text-[10px] font-medium tracking-[0.04em] text-muted-foreground">
 									your photo labels: {a ?? '—'} → {b ?? '—'}
@@ -182,9 +227,19 @@
 			</Card.Root>
 		{/if}
 
-		<div class="flex flex-wrap gap-2">
-			<Button type="submit" name="then" value="next" bind:ref={nextBtn} disabled={saving}>Save and next</Button>
-			<Button type="submit" variant="outline" disabled={saving}>Save</Button>
+		<div class="flex flex-col gap-2">
+			<div class="flex flex-wrap gap-2">
+				<Button type="submit" name="then" value="next" bind:ref={nextBtn} disabled={saving}>Save and next</Button>
+				<Button type="submit" variant="outline" disabled={saving}>Save</Button>
+			</div>
+			{#if openMessage || form?.error}
+				<p role="alert" class="flex items-center gap-1.5 text-sm font-medium text-destructive">
+					<WarningCircleIcon weight="fill" class="size-4 shrink-0" />
+					{openMessage ?? form?.error}
+				</p>
+			{:else if form?.saved}
+				<p class="text-sm text-muted-foreground">Saved.</p>
+			{/if}
 		</div>
 	</form>
 </div>

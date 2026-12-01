@@ -117,6 +117,9 @@
 	$: isFullscreenRoute = currentPath.startsWith('/space/boundary') || currentPath.startsWith('/spot/new');
 
 	$: hideTabBar = isFullscreenRoute;
+
+	/** Desktop tooling (admin) uses the full window width instead of the mobile frame; each page sets its own max width. */
+	$: isWideRoute = currentPath === '/admin' || currentPath.startsWith('/admin/');
 </script>
 
 <svelte:head>
@@ -127,8 +130,9 @@
 </svelte:head>
 
 <div class="flex min-h-dvh flex-col items-center bg-muted">
-	<div class="relative flex w-full max-w-[420px] flex-1 flex-col bg-background">
-		<main class={isFullscreenRoute ? '' : 'flex-1 overflow-y-auto pb-24'}>
+	<div class="relative flex w-full flex-1 flex-col bg-background {isWideRoute ? '' : 'max-w-[420px]'}">
+		<!-- Wide routes skip overflow-y-auto: the window scrolls either way, and an overflow box on <main> breaks `position: sticky` inside it. -->
+		<main class={isFullscreenRoute ? '' : isWideRoute ? 'flex-1 pb-24' : 'flex-1 overflow-y-auto pb-24'}>
 			<slot />
 		</main>
 

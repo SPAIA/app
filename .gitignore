@@ -8,3 +8,5 @@ backups
 .vitest
 # Voice detector runtime, copied from node_modules by scripts/copy-vad-assets.mjs
 static/vad
+# Habitat eval model runs: photo cache and raw results (scripts/eval-run.ts)
+.eval

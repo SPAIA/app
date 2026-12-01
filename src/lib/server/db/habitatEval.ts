@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { D1Database } from './d1';
 import { getProfile } from './profiles';
+import { parseConditions } from '$lib/habitatEval';
 import type {
 	Alignment,
 	ChangeType,
@@ -11,6 +12,7 @@ import type {
 	Split,
 	Viewpoint
 } from '$lib/habitatEval';
+import type { ReferenceLabel } from '$lib/habitatEvalScore';
 
 /** Same gate as the rest of /admin: DB available, signed in, admin role. Throws otherwise. */
 export async function requireAdmin(
@@ -30,38 +32,37 @@ export async function requireAdmin(
 export async function listFeatures(db: D1Database, opts: { activeOnly?: boolean } = {}): Promise<EvalFeature[]> {
 	const where = opts.activeOnly ? 'WHERE active = 1' : '';
 	const { results } = await db
-		.prepare(`SELECT id, label, group_name, definition, sort_order, active, revision FROM eval_features ${where} ORDER BY sort_order, id`)
-		.all<EvalFeature>();
-	return results;
+		.prepare(`SELECT id, label, group_name, definition, sort_order, active, revision, conditions FROM eval_features ${where} ORDER BY sort_order, id`)
+		.all<Omit<EvalFeature, 'conditions'> & { conditions: string }>();
+	return results.map((f) => ({ ...f, conditions: parseConditions(f.conditions) }));
 }
 
-export async function createFeature(
-	db: D1Database,
-	f: Pick<EvalFeature, 'id' | 'label' | 'group_name' | 'definition' | 'sort_order'>
-): Promise<void> {
+type FeatureFields = Pick<EvalFeature, 'id' | 'label' | 'group_name' | 'definition' | 'sort_order' | 'conditions'>;
+
+export async function createFeature(db: D1Database, f: FeatureFields): Promise<void> {
 	await db
-		.prepare('INSERT INTO eval_features (id, label, group_name, definition, sort_order) VALUES (?, ?, ?, ?, ?)')
-		.bind(f.id, f.label, f.group_name, f.definition, f.sort_order)
+		.prepare('INSERT INTO eval_features (id, label, group_name, definition, sort_order, conditions) VALUES (?, ?, ?, ?, ?, ?)')
+		.bind(f.id, f.label, f.group_name, f.definition, f.sort_order, JSON.stringify(f.conditions))
 		.run();
 }
 
 /**
- * Only a changed definition bumps the revision — that's the part labels are
- * made against. Relabelling or regrouping a feature doesn't invalidate them.
+ * Only a changed definition bumps the revision — that's the part presence
+ * labels are made against. Relabelling or regrouping a feature doesn't
+ * invalidate them, and neither does editing its conditions: a photo whose
+ * condition was dropped from the list goes back in the queue on its own
+ * (ITEM_LABELLED_SQL), without re-asking for presence everywhere.
  */
-export async function updateFeature(
-	db: D1Database,
-	f: Pick<EvalFeature, 'id' | 'label' | 'group_name' | 'definition' | 'sort_order' | 'active'>
-): Promise<void> {
+export async function updateFeature(db: D1Database, f: FeatureFields & Pick<EvalFeature, 'active'>): Promise<void> {
 	await db
 		.prepare(`
 			UPDATE eval_features SET
 				revision = revision + (definition != ?),
-				label = ?, group_name = ?, definition = ?, sort_order = ?, active = ?,
+				label = ?, group_name = ?, definition = ?, sort_order = ?, active = ?, conditions = ?,
 				updated_at = datetime('now')
 			WHERE id = ?
 		`)
-		.bind(f.definition, f.label, f.group_name, f.definition, f.sort_order, f.active, f.id)
+		.bind(f.definition, f.label, f.group_name, f.definition, f.sort_order, f.active, JSON.stringify(f.conditions), f.id)
 		.run();
 }
 
@@ -246,10 +247,13 @@ export interface OverviewSpot {
 
 // "Fully labelled" counts only labels at the feature's current revision, so
 // editing a definition puts every photo labelled under the old one back in
-// the queue.
+// the queue. A 'present' label on a feature with conditions also needs one
+// that's still in the feature's list ('unclear' always counts).
 const ITEM_LABELLED_SQL = `
 	(SELECT COUNT(*) FROM eval_labels l JOIN eval_features f ON f.id = l.feature_id AND f.active = 1 AND l.feature_revision = f.revision
-	 WHERE l.media_id = i.media_id AND l.labeler_id = ?)
+	 WHERE l.media_id = i.media_id AND l.labeler_id = ?
+	   AND (l.presence != 'present' OR json_array_length(f.conditions) = 0 OR l.condition = 'unclear'
+	        OR EXISTS (SELECT 1 FROM json_each(f.conditions) c WHERE json_extract(c.value, '$.id') = l.condition)))
 	>= (SELECT COUNT(*) FROM eval_features WHERE active = 1)`;
 
 // A pair judged not comparable has nothing more to label, so it leaves the queue.
@@ -319,20 +323,28 @@ export async function getItem(db: D1Database, mediaId: string): Promise<EvalItem
 		.first<EvalItem>();
 }
 
+export interface PhotoLabel {
+	media_id: string;
+	feature_id: string;
+	presence: Presence;
+	condition: string | null;
+	feature_revision: number;
+}
+
 /** This reviewer's labels only — other reviewers' calls stay hidden so labelling is blind. */
 export async function getMyLabels(
 	db: D1Database,
 	mediaIds: string[],
 	userId: string
-): Promise<{ media_id: string; feature_id: string; presence: Presence; feature_revision: number }[]> {
+): Promise<PhotoLabel[]> {
 	if (!mediaIds.length) return [];
 	const { results } = await db
 		.prepare(`
-			SELECT media_id, feature_id, presence, feature_revision FROM eval_labels
+			SELECT media_id, feature_id, presence, condition, feature_revision FROM eval_labels
 			WHERE labeler_id = ? AND media_id IN (${mediaIds.map(() => '?').join(',')})
 		`)
 		.bind(userId, ...mediaIds)
-		.all<{ media_id: string; feature_id: string; presence: Presence; feature_revision: number }>();
+		.all<PhotoLabel>();
 	return results;
 }
 
@@ -345,7 +357,8 @@ export async function saveItem(
 		viewpoint: Viewpoint;
 		qualityFlags: QualityFlag[];
 		notes: string | null;
-		labels: { featureId: string; revision: number; presence: Presence }[];
+		/** condition is only kept for 'present' labels. */
+		labels: { featureId: string; revision: number; presence: Presence; condition?: string | null }[];
 	}
 ): Promise<void> {
 	const stmts = [
@@ -355,12 +368,20 @@ export async function saveItem(
 		...params.labels.map((l) =>
 			db
 				.prepare(`
-					INSERT INTO eval_labels (media_id, feature_id, feature_revision, labeler_id, presence)
-					VALUES (?, ?, ?, ?, ?)
+					INSERT INTO eval_labels (media_id, feature_id, feature_revision, labeler_id, presence, condition)
+					VALUES (?, ?, ?, ?, ?, ?)
 					ON CONFLICT(media_id, feature_id, labeler_id) DO UPDATE SET
-						presence = excluded.presence, feature_revision = excluded.feature_revision, updated_at = datetime('now')
+						presence = excluded.presence, condition = excluded.condition,
+						feature_revision = excluded.feature_revision, updated_at = datetime('now')
 				`)
-				.bind(params.mediaId, l.featureId, l.revision, params.userId, l.presence)
+				.bind(
+					params.mediaId,
+					l.featureId,
+					l.revision,
+					params.userId,
+					l.presence,
+					l.presence === 'present' ? (l.condition ?? null) : null
+				)
 		)
 	];
 	await db.batch(stmts);
@@ -463,4 +484,102 @@ function pickNext<T>(queue: { id: T; labelled: number }[], after: T | undefined)
 	const idx = after === undefined ? -1 : queue.findIndex((q) => q.id === after);
 	const ordered = [...queue.slice(idx + 1), ...queue.slice(0, Math.max(idx, 0))];
 	return ordered.find((q) => !q.labelled && q.id !== after)?.id ?? null;
+}
+
+// ---------------------------------------------------------------- model runs
+// Runs are written by scripts/eval-run.ts; the admin pages only read
+// them. Queries join on the run rather than binding media ids, since D1 caps
+// a statement at 100 bound parameters and a run can cover every photo.
+
+export interface RunSummary {
+	id: string;
+	model: string;
+	prompt_version: string;
+	settings: string;
+	created_at: string;
+	predictions: number;
+	errors: number;
+}
+
+export async function listRuns(db: D1Database): Promise<RunSummary[]> {
+	const { results } = await db
+		.prepare(`
+			SELECT r.id, r.model, r.prompt_version, r.settings, r.created_at,
+				COUNT(p.id) AS predictions, COALESCE(SUM(p.error IS NOT NULL), 0) AS errors
+			FROM eval_runs r LEFT JOIN eval_predictions p ON p.run_id = r.id
+			GROUP BY r.id ORDER BY r.created_at DESC
+		`)
+		.all<RunSummary>();
+	return results;
+}
+
+export interface EvalRun {
+	id: string;
+	model: string;
+	provider: string;
+	mode: 'image' | 'pair';
+	prompt_version: string;
+	taxonomy_snapshot: string;
+	settings: string;
+	notes: string | null;
+	created_at: string;
+}
+
+export async function getRun(db: D1Database, runId: string): Promise<EvalRun | null> {
+	return db.prepare('SELECT * FROM eval_runs WHERE id = ?').bind(runId).first<EvalRun>();
+}
+
+export interface RunPrediction {
+	media_id: string;
+	parsed: string | null;
+	error: string | null;
+	included: number;
+	captured_at: string;
+	spot_name: string;
+}
+
+/** A run's photo predictions in overview order (spot, then capture time). */
+export async function getRunPredictions(db: D1Database, runId: string): Promise<RunPrediction[]> {
+	const { results } = await db
+		.prepare(`
+			SELECT p.media_id, p.parsed, p.error, i.included, i.captured_at, sp.name AS spot_name
+			FROM eval_predictions p
+			JOIN eval_items i ON i.media_id = p.media_id
+			JOIN spots sp ON sp.id = i.spot_id
+			WHERE p.run_id = ?
+			ORDER BY i.spot_id, i.captured_at, i.media_id
+		`)
+		.bind(runId)
+		.all<RunPrediction>();
+	return results;
+}
+
+/** This reviewer's labels on the photos a run predicted. */
+export async function getRunLabels(db: D1Database, runId: string, userId: string): Promise<ReferenceLabel[]> {
+	const { results } = await db
+		.prepare(`
+			SELECT l.media_id, l.feature_id, l.presence, l.condition, l.feature_revision
+			FROM eval_labels l JOIN eval_predictions p ON p.media_id = l.media_id AND p.run_id = ?
+			WHERE l.labeler_id = ?
+		`)
+		.bind(runId, userId)
+		.all<ReferenceLabel>();
+	return results;
+}
+
+/**
+ * Photos this reviewer had labelled before the run and saved again after it.
+ * Their labels may now reflect the run's answers, which flatters its score.
+ * Counted per photo because saving a photo rewrites all of its labels.
+ */
+export async function countPhotosResavedSince(db: D1Database, runId: string, userId: string, since: string): Promise<number> {
+	const row = await db
+		.prepare(`
+			SELECT COUNT(DISTINCT l.media_id) AS n
+			FROM eval_labels l JOIN eval_predictions p ON p.media_id = l.media_id AND p.run_id = ?
+			WHERE l.labeler_id = ? AND l.created_at <= ? AND l.updated_at > ?
+		`)
+		.bind(runId, userId, since, since)
+		.first<{ n: number }>();
+	return row?.n ?? 0;
 }

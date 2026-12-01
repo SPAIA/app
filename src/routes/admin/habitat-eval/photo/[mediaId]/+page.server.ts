@@ -12,6 +12,7 @@ import {
 import {
 	QUALITY_FLAGS,
 	VIEWPOINT_VALUES,
+	isCondition,
 	isPresence,
 	parseQualityFlags,
 	type QualityFlag,
@@ -38,12 +39,20 @@ export const actions: Actions = {
 
 		const labels = features.flatMap((f) => {
 			const v = form.get(`presence.${f.id}`);
-			return isPresence(v) ? [{ featureId: f.id, revision: f.revision, presence: v }] : [];
+			if (!isPresence(v)) return [];
+			const c = form.get(`condition.${f.id}`);
+			return [{ featureId: f.id, revision: f.revision, presence: v, condition: isCondition(f, c) ? c : null }];
 		});
 		const included = form.get('included') === 'on';
 		// An excluded photo needn't be labelled; an included one must be fully labelled.
 		if (included && labels.length < features.length) {
 			return fail(400, { error: `Label all ${features.length} features (or mark them unknown) before saving.` });
+		}
+		const missingCondition = included
+			? features.find((f) => f.conditions.length && labels.some((l) => l.featureId === f.id && l.presence === 'present' && !l.condition))
+			: undefined;
+		if (missingCondition) {
+			return fail(400, { error: `${missingCondition.label} is present — pick its condition (or “Unclear”).` });
 		}
 		const viewpoint = form.get('viewpoint');
 		const qualityFlags = form

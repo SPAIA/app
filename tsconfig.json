@@ -9,6 +9,9 @@
 		"skipLibCheck": true,
 		"sourceMap": true,
 		"strict": true,
-		"moduleResolution": "bundler"
+		"moduleResolution": "bundler",
+		// Lets src/lib modules shared with scripts/ (run by plain Node) import
+		// each other with their .ts extension, which Node needs and Vite accepts.
+		"allowImportingTsExtensions": true
 	}
 }

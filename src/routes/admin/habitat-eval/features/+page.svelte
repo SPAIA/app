@@ -9,6 +9,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { Badge } from '$lib/components/ui/badge';
+	import { formatConditionList } from '$lib/habitatEval';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -29,6 +30,12 @@
 			IDs are permanent once created. Changing a definition bumps its revision and puts every photo and pair labelled
 			under the old one back in your queue; changing the label, group or order doesn't. Deactivate a feature instead of
 			deleting it.
+		</p>
+		<p class="text-sm text-muted-foreground">
+			Conditions are the visible states a present feature can be in, one per line as
+			<span class="font-mono text-[13px]">id: Label</span>. “Unclear” is always offered on top. Editing them keeps your
+			presence labels; only photos whose condition was removed from the list go back in the queue. Don't reuse an id for
+			a different meaning — add a new id instead.
 		</p>
 	</div>
 
@@ -67,6 +74,17 @@
 					<div class="flex flex-col gap-2">
 						<Label for={`def-${f.id}`}>Observable definition</Label>
 						<Textarea id={`def-${f.id}`} name="definition" value={f.definition} rows={2} required />
+					</div>
+					<div class="flex flex-col gap-2">
+						<Label for={`cond-${f.id}`}>Conditions</Label>
+						<Textarea
+							id={`cond-${f.id}`}
+							name="conditions"
+							value={formatConditionList(f.conditions)}
+							rows={Math.max(2, f.conditions.length)}
+							placeholder="Empty: presence only"
+							class="font-mono text-[13px]"
+						/>
 					</div>
 				</Card.Content>
 				<Card.Footer class="flex items-center justify-between gap-3">
@@ -110,6 +128,16 @@
 				<div class="flex flex-col gap-2">
 					<Label for="new-def">Observable definition</Label>
 					<Textarea id="new-def" name="definition" rows={2} required />
+				</div>
+				<div class="flex flex-col gap-2">
+					<Label for="new-cond">Conditions</Label>
+					<Textarea
+						id="new-cond"
+						name="conditions"
+						rows={3}
+						placeholder={'Empty: presence only. Otherwise one per line:\nwet: Visibly wet\ndry: Dry surface'}
+						class="font-mono text-[13px]"
+					/>
 				</div>
 				<input type="hidden" name="active" value="on" />
 			</Card.Content>

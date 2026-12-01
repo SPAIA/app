@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
+	import { RUBRIC_PDF_URL } from '$lib/habitatEval';
 
 	const exports = [
 		{
@@ -45,8 +46,9 @@
 			<Card.Title>Habitat feature eval set</Card.Title>
 			<Card.Description>Label repeat photos of the same spot as reference data for comparing habitat models.</Card.Description>
 		</Card.Header>
-		<Card.Footer>
+		<Card.Footer class="flex flex-wrap gap-2">
 			<Button href="/admin/habitat-eval" variant="outline">Open</Button>
+			<Button href={RUBRIC_PDF_URL} variant="ghost" target="_blank" rel="noreferrer">Labelling rubric (PDF)</Button>
 		</Card.Footer>
 	</Card.Root>
 

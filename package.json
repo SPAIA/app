@@ -13,9 +13,14 @@
     "postinstall": "patch-package",
     "deploy": "npm run build && wrangler deploy",
     "stripe:price": "node scripts/create-stripe-price.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:migrate:remote": "node scripts/db-migrate.mjs --remote",
+    "db:migrate:status": "node scripts/db-migrate.mjs --status",
+    "eval:run": "node scripts/eval-run.ts",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@cloudflare/workers-types": "^5.20261129.1",
     "@fontsource-variable/montserrat": "^5.3.0",
     "@internationalized/date": "^3.12.4",

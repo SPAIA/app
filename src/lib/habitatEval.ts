@@ -29,6 +29,12 @@ export type Viewpoint = (typeof VIEWPOINT_VALUES)[number];
 
 export type PairKind = 'consecutive' | 'control_identical' | 'manual';
 
+/** A visible state a present feature can be in, e.g. grass that's mostly brown. */
+export interface FeatureCondition {
+	id: string;
+	label: string;
+}
+
 export interface EvalFeature {
 	id: string;
 	label: string;
@@ -37,7 +43,63 @@ export interface EvalFeature {
 	sort_order: number;
 	active: number;
 	revision: number;
+	/** Empty for presence-only features. */
+	conditions: FeatureCondition[];
 }
+
+/** Offered after every feature's own conditions, like 'unknown' is for presence. */
+export const CONDITION_UNCLEAR: FeatureCondition = { id: 'unclear', label: 'Unclear' };
+
+/** The choices a reviewer gets once a feature is marked present; empty when it has no conditions. */
+export function conditionOptions(f: Pick<EvalFeature, 'conditions'>): FeatureCondition[] {
+	return f.conditions.length ? [...f.conditions, CONDITION_UNCLEAR] : [];
+}
+
+export function isCondition(f: Pick<EvalFeature, 'conditions'>, v: unknown): v is string {
+	return conditionOptions(f).some((c) => c.id === v);
+}
+
+export function parseConditions(json: string | null): FeatureCondition[] {
+	try {
+		const arr = JSON.parse(json ?? '[]');
+		return Array.isArray(arr)
+			? arr.filter((c): c is FeatureCondition => typeof c?.id === 'string' && typeof c?.label === 'string')
+			: [];
+	} catch {
+		return [];
+	}
+}
+
+const CONDITION_ID = /^[a-z][a-z0-9_]*$/;
+
+/**
+ * The feature editor's condition field: one per line, "id: Label". The label
+ * is optional and defaults to the id with spaces. Returns an error string for
+ * anything that would make labels ambiguous.
+ */
+export function parseConditionList(text: string): FeatureCondition[] | string {
+	const out: FeatureCondition[] = [];
+	for (const raw of text.split('\n')) {
+		const line = raw.trim();
+		if (!line) continue;
+		const colon = line.indexOf(':');
+		const id = (colon === -1 ? line : line.slice(0, colon)).trim();
+		const label = (colon === -1 ? '' : line.slice(colon + 1)).trim() || id.replaceAll('_', ' ');
+		if (!CONDITION_ID.test(id)) return `Condition id “${id}” must be lower_snake_case, starting with a letter.`;
+		if (id === CONDITION_UNCLEAR.id) return '“unclear” is always offered; leave it out of the list.';
+		if (out.some((c) => c.id === id)) return `Condition “${id}” is listed twice.`;
+		out.push({ id, label });
+	}
+	if (out.length === 1) return 'Give at least two conditions, or none.';
+	if (out.length > 8) return 'Keep it to 8 conditions or fewer.';
+	return out;
+}
+
+export const formatConditionList = (conditions: FeatureCondition[]) =>
+	conditions.map((c) => `${c.id}: ${c.label}`).join('\n');
+
+export const conditionLabel = (f: Pick<EvalFeature, 'conditions'>, id: string | null | undefined) =>
+	conditionOptions(f).find((c) => c.id === id)?.label ?? id ?? undefined;
 
 export const isPresence = (v: unknown): v is Presence => PRESENCE_VALUES.includes(v as Presence);
 export const isChange = (v: unknown): v is ChangeType => CHANGE_VALUES.includes(v as ChangeType);
@@ -81,3 +143,10 @@ export function formatCapturedAt(iso: string): string {
 }
 
 export const mediaUrl = (mediaId: string) => `/api/media/${mediaId}`;
+
+/**
+ * The labelling rubric for the current taxonomy, exported from its Claude Doc
+ * (https://claude.ai/artifact/VMTvsqktUs245Vpo15soE5). Re-export and bump the
+ * file name when the taxonomy changes, so an old link never shows new rules.
+ */
+export const RUBRIC_PDF_URL = '/docs/habitat-eval-rubric-v0.3.pdf';

@@ -5,6 +5,7 @@ import {
 	getOverview,
 	importSessionPhotos,
 	listFeatures,
+	listRuns,
 	nextUnlabelledItem,
 	nextUnlabelledPair,
 	requireAdmin,
@@ -15,8 +16,17 @@ import { SPLIT_VALUES, type Split } from '$lib/habitatEval';
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	if (!locals.user) throw redirect(303, '/auth/login?next=/admin/habitat-eval');
 	const { db, userId } = await requireAdmin(locals, platform);
-	const [overview, features] = await Promise.all([getOverview(db, userId), listFeatures(db, { activeOnly: true })]);
-	return { ...overview, featureCount: features.length };
+	const [overview, features, runs] = await Promise.all([
+		getOverview(db, userId),
+		listFeatures(db, { activeOnly: true }),
+		listRuns(db)
+	]);
+	return {
+		...overview,
+		featureCount: features.length,
+		// SQLite's datetime('now') is UTC without a zone marker.
+		runs: runs.map((r) => ({ ...r, created_at: `${r.created_at.replace(' ', 'T')}Z` }))
+	};
 };
 
 export const actions: Actions = {
