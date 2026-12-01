@@ -22,6 +22,8 @@ declare global {
 			} | null;
 		}
 		interface Platform {
+			/** Cloudflare's execution context; waitUntil runs work after the response is sent. */
+			ctx: ExecutionContext;
 			env: {
 				DB: D1Database;
 				AVATARS: R2Bucket;

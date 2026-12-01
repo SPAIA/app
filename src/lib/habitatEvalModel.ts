@@ -49,7 +49,18 @@ export function parseSnapshot(json: string): SnapshotFeature[] {
 	}
 }
 
-export function buildSystemPrompt(features: SnapshotFeature[]): string {
+/**
+ * What the model labels from: the photo itself (PROMPT_VERSION), or a written
+ * description of it made earlier by a vision model (TEXT_PROMPT_VERSION; see
+ * habitatEvalDescribe.ts). Only the lines about what the model looks at
+ * differ; the rules, scales and features are shared, so the two stay
+ * comparable.
+ */
+export type LabelSource = 'photo' | 'description';
+
+export const TEXT_PROMPT_VERSION = 'text-v1';
+
+export function buildSystemPrompt(features: SnapshotFeature[], source: LabelSource = 'photo'): string {
 	const list = features
 		.map((f) => {
 			const conditions = conditionOptions(f)
@@ -59,20 +70,41 @@ export function buildSystemPrompt(features: SnapshotFeature[]): string {
 		})
 		.join('\n');
 
-	return `You label photos for a habitat-monitoring evaluation set. Each photo shows a patch of urban green space, such as a garden bed, lawn, verge or meadow, taken by hand or by a fixed camera. For every feature listed below, say whether this photo shows it.
-
-Rules
-1. Label what this photo shows. Don't use what you might guess about the site, the season or the weather.
-2. Judge the whole frame, edges included.
-3. Features overlap. A meadow photo can have long grass, herbaceous plants and open flowers all present.
-4. presence is one of:
-   - present: the photo shows it.
+	const fromPhoto = source === 'photo';
+	const intro = fromPhoto
+		? 'You label photos for a habitat-monitoring evaluation set. Each photo shows a patch of urban green space, such as a garden bed, lawn, verge or meadow, taken by hand or by a fixed camera. For every feature listed below, say whether this photo shows it.'
+		: "You label photos for a habitat-monitoring evaluation set, but you don't see the photo. You get a description of it, written by another model that was asked to list everything visible. Each photo shows a patch of urban green space, such as a garden bed, lawn, verge or meadow, taken by hand or by a fixed camera. For every feature listed below, say whether the photo shows it, judging from the description alone.";
+	const looking = fromPhoto
+		? `1. Label what this photo shows. Don't use what you might guess about the site, the season or the weather.
+2. Judge the whole frame, edges included.`
+		: `1. Label what the description says the photo shows. Don't add what it doesn't say, and don't use what you might guess about the site, the season or the weather.
+2. Use the whole description, background included.`;
+	const presence = fromPhoto
+		? `   - present: the photo shows it.
    - absent: the photo shows where it would be, and it isn't there.
    - unknown: the photo shows the area but you can't decide, for example grass and grass-like herbs you can't tell apart at that distance.
-   - not_assessable: the photo can't answer the question at all, for example the place the feature would be is blurred, dark or out of frame.
+   - not_assessable: the photo can't answer the question at all, for example the place the feature would be is blurred, dark or out of frame.`
+		: `   - present: the description says it is there.
+   - absent: the description covers where it would be, and it isn't there. An empty list in the description means the describer looked and saw none.
+   - unknown: the description covers the area but is too vague to decide, for example "low green plants" when the question is grass.
+   - not_assessable: the description says that part of the photo can't be seen, for example it is blurred, dark or out of frame.`;
+	const sizes = fromPhoto
+		? '6. For heights, use things of known size in the frame, such as a shoe, a brick or a pot.'
+		: '6. For heights, sizes and counts, use the numbers the description gives.';
+	const evidence = fromPhoto
+		? '7. evidence: one short sentence saying what you saw and where in the frame (for example "a stick lying across the lower left"), or why you chose absent, unknown or not_assessable.'
+		: '7. evidence: one short sentence quoting or paraphrasing the part of the description you relied on, or why you chose absent, unknown or not_assessable.';
+
+	return `${intro}
+
+Rules
+${looking}
+3. Features overlap. A meadow photo can have long grass, herbaceous plants and open flowers all present.
+4. presence is one of:
+${presence}
 5. condition: give one only when the feature is present and has conditions; otherwise null. When it's present but you can't judge its condition, use "unclear". Don't guess.
-6. For heights, use things of known size in the frame, such as a shoe, a brick or a pot.
-7. evidence: one short sentence saying what you saw and where in the frame (for example "a stick lying across the lower left"), or why you chose absent, unknown or not_assessable.
+${sizes}
+${evidence}
 8. scene: one sentence describing what the photo shows.
 9. A grey plastic box on a pole is the SPAIA insect monitor. It isn't a nesting aid.
 

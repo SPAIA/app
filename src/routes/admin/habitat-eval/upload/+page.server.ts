@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { enrolUploadedPhoto, findUploadedDuplicate, listUploadSpots, requireAdmin } from '$lib/server/db/habitatEval';
+import { describeAndStore } from '$lib/server/describePhoto';
 import { getSpotById } from '$lib/server/db/spots';
 import { getImageDimensions } from '$lib/media/imageDimensions';
 import { VIEWPOINT_VALUES, type Viewpoint } from '$lib/habitatEval';
@@ -74,6 +75,8 @@ export const actions: Actions = {
 			await bucket.delete(mediaId).catch(() => {});
 			throw e;
 		}
+		// A rubric-free description for the habitat record, made after this response.
+		if (platform) platform.ctx.waitUntil(describeAndStore(platform.env, { id: mediaId, bytes, mimeType: file.type }));
 		return { mediaId, duplicate: false };
 	}
 };

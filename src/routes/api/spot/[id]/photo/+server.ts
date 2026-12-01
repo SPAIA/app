@@ -5,6 +5,7 @@ import { findOrCreatePlant, recordHabitatFeatures, recordPlantObservations } fro
 import { getSpotById, getSpotBySlug, updateSpotVisionResult } from '$lib/server/db/spots';
 import { getImageDimensions } from '$lib/media/imageDimensions';
 import { describeSpotPhoto } from '$lib/server/deepseekVision';
+import { describeAndStore } from '$lib/server/describePhoto';
 import { uniqueSlug } from '$lib/slug';
 import type { SpotVisionResult } from '$lib/types';
 
@@ -59,6 +60,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
 		alt_text: null,
 		uploaded_by: locals.user?.id ?? null
 	});
+
+	// A rubric-free description for the habitat record (media_descriptions).
+	// It runs after this response, so the upload doesn't wait on it.
+	if (platform) platform.ctx.waitUntil(describeAndStore(platform.env, { id: mediaId, bytes, mimeType: file.type }));
 
 	const media = { id: mediaId, url: `/api/media/${mediaId}`, width: dimensions?.width ?? null, height: dimensions?.height ?? null };
 

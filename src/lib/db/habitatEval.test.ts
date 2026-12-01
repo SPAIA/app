@@ -18,13 +18,15 @@ import {
 	saveItem,
 	updateFeature
 } from '$lib/server/db/habitatEval';
+import { latestMediaDescription, saveMediaDescription } from '$lib/server/db/mediaDescriptions';
 
 const migration = (name: string) => readFileSync(new URL(`../../../migrations/${name}`, import.meta.url), 'utf8');
 const MIGRATIONS = [
 	'0040_habitat_eval.sql',
 	'0042_eval_feature_conditions.sql',
 	'0043_eval_taxonomy_v02.sql',
-	'0044_eval_water.sql'
+	'0044_eval_water.sql',
+	'0045_media_descriptions.sql'
 ].map(migration);
 const ME = 'user-me';
 
@@ -319,5 +321,42 @@ describe('model runs', () => {
 		expect(await countPhotosResavedSince(db, 'r1', ME, '2026-12-01 12:00:00')).toBe(0);
 		db.raw.exec(`UPDATE eval_labels SET updated_at = '2026-12-01 13:00:00' WHERE media_id = 'm3'`);
 		expect(await countPhotosResavedSince(db, 'r1', ME, '2026-12-01 12:00:00')).toBe(1);
+	});
+});
+
+describe('media descriptions', () => {
+	const row = (over: Partial<Parameters<typeof saveMediaDescription>[1]> = {}) => ({
+		media_id: 'm1',
+		prompt_version: 'describe-v2',
+		provider: 'cloudflare',
+		model: '@cf/deepseek-ai/deepseek-v4.1-flash-1017',
+		description: '{"scene":"A verge."}',
+		error: null,
+		latency_ms: 4000,
+		run_id: null,
+		...over
+	});
+
+	it('returns the newest usable description, optionally for one prompt version', async () => {
+		await saveMediaDescription(db, row({ prompt_version: 'describe-v1', description: '{"scene":"old"}' }));
+		db.raw.exec("UPDATE media_descriptions SET created_at = '2026-11-30 10:00:00'");
+		await saveMediaDescription(db, row());
+		await saveMediaDescription(db, row({ description: null, error: 'Empty answer' }));
+		expect((await latestMediaDescription(db, 'm1'))?.description).toBe('{"scene":"A verge."}');
+		expect((await latestMediaDescription(db, 'm1', 'describe-v1'))?.description).toBe('{"scene":"old"}');
+		expect(await latestMediaDescription(db, 'm2')).toBeNull();
+	});
+
+	it('keeps one row per photo for an eval run, so a run can be saved again', () => {
+		const insert = (description: string) =>
+			db.raw
+				.prepare(`INSERT INTO media_descriptions (media_id, prompt_version, provider, model, description, run_id)
+					VALUES ('m1', 'describe-v2', 'verda', 'x', ?, 'run-a')
+					ON CONFLICT(run_id, media_id) WHERE run_id IS NOT NULL DO UPDATE SET description = excluded.description`)
+				.run(description);
+		insert('{"first":1}');
+		insert('{"second":2}');
+		const rows = db.raw.prepare("SELECT description FROM media_descriptions WHERE run_id = 'run-a'").all();
+		expect(rows).toEqual([{ description: '{"second":2}' }]);
 	});
 });
