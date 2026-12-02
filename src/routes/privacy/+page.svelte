@@ -107,7 +107,7 @@
 		<ul class="list-disc pl-5 text-foreground [&>li]:mt-1">
 			<li>Observation sessions not yet uploaded, so you don't lose them when you're offline.</li>
 			<li>Your language choice, and whether you've already seen the start-up screen.</li>
-			<li>Whether you've joined the voice test, and when you agreed to voice recording.</li>
+			<li>When you agreed to voice recording, and whether you've hidden voice on this device.</li>
 			<li>A random device ID used to group usage statistics. It contains nothing about you, and you can reset it by clearing this site's data in your browser.</li>
 		</ul>
 		<p class="text-foreground">

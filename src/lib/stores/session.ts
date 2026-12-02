@@ -21,7 +21,13 @@ export interface Tap {
 		/** Which of the recording's suggestions this came from; one suggestion can be several taps. */
 		sighting: number;
 		/** The taxon the resolver named, or the group's own after a correction; null when it named none. */
-		taxon: { key: string; name: string; rank: string } | null;
+		taxon: {
+			key: string;
+			name: string;
+			rank: string;
+			/** Names of the taxa it belongs to, to tell kinds apart (see $lib/session/kinds). */
+			lineage?: string[];
+		} | null;
 		/** Stands for an uncounted amount ("a lot of ants"). */
 		vague: boolean;
 		confidence: 'high' | 'medium' | 'low' | null;
@@ -79,6 +85,8 @@ export interface SessionState {
 	counts: Record<string, number>;
 	/** Authoritative record: one entry per button press, with its own timestamp. */
 	taps: Tap[];
+	/** How many different kinds of each group the observer says they saw; see $lib/session/kinds. */
+	kinds: Record<string, number>;
 	totalCount: number;
 	step: SessionStep;
 	/** Whether the latest local state has reached the server. Drives sync-status UI in ObserveStep/SummaryStep. */
@@ -124,6 +132,7 @@ const initialState: SessionState = {
 	clockOffsetMs: 0,
 	counts: {},
 	taps: [],
+	kinds: {},
 	totalCount: 0,
 	step: 'setup',
 	syncStatus: 'idle',

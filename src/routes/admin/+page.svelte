@@ -17,6 +17,11 @@
 		},
 		{ table: 'sightings', label: 'Sightings', description: 'Every insect tap, tied to a session.' },
 		{
+			table: 'group_kinds',
+			label: 'Kinds per group',
+			description: 'How many different kinds of each group a count saw (e.g. 2 kinds of fly), with how many individuals.'
+		},
+		{
 			table: 'weather_observations',
 			label: 'Weather observations',
 			description: 'Raw weather readings (Bright Sky for Germany, Visual Crossing elsewhere).'

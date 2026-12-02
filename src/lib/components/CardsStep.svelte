@@ -6,7 +6,8 @@
 	import type { WeatherOption, WindOption } from '$lib/stores/session';
 	import InsectCard from './InsectCard.svelte';
 	import type { HabitatFeatureCategory, InsectType, SpotSessionComparison, SpotVisionResult, WeatherObservation } from '$lib/types';
-	import { completeSessionSync } from '$lib/session/sync';
+	import { completeSessionSync, persistLocal } from '$lib/session/sync';
+	import { confirmKinds, kindsFor, maxKinds, setKinds } from '$lib/session/kinds';
 	import MoodFaces from '$lib/components/MoodFaces.svelte';
 	import ChipListEditor from '$lib/components/ChipListEditor.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -33,6 +34,14 @@
 			return it ? { ...it, count } : null;
 		})
 		.filter(Boolean) as (InsectType & { count: number })[];
+
+	// Different kinds within each group (two kinds of fly, three beetles): the richness the totals hide.
+	$: kindsFound = tappedTypes.reduce((n, t) => n + kindsFor($sessionStore, t.name, insectTypes), 0);
+
+	function changeKinds(group: string, n: number) {
+		sessionStore.update((s) => setKinds(s, group, n));
+		persistLocal();
+	}
 
 	let comparison: SpotSessionComparison | null = null;
 
@@ -254,7 +263,7 @@
 		];
 
 		sessionStore.update((s) => ({
-			...s,
+			...confirmKinds(s, insectTypes),
 			condition: condition.trim() || null,
 			notes: notes.trim(),
 			windObserved: selectedWind,
@@ -328,7 +337,7 @@
 			</div>
 
 			<div class="spaia-inset mx-auto w-fit min-w-36 text-center">
-				<div class="spaia-inset-value text-primary">{tappedTypes.length}</div>
+				<div class="spaia-inset-value text-primary">{kindsFound}</div>
 				<div class="spaia-inset-label mt-1">{$_('cards.stats.types')}</div>
 			</div>
 
@@ -392,11 +401,41 @@
 				<p class="text-xs font-medium uppercase tracking-widest text-muted-foreground">
 					{$_('cards.whatYouCounted')}
 				</p>
-				<div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-6 gap-y-3">
-					{#each tappedTypes as insect}
-						<InsectCard name={insect.name} count={insect.count} />
+				<p class="text-xs text-muted-foreground">{$_('cards.kinds.help')}</p>
+				<ul class="flex flex-col divide-y divide-border">
+					{#each tappedTypes as insect (insect.name)}
+						{@const kinds = kindsFor($sessionStore, insect.name, insectTypes)}
+						{@const group = $_(`insect.${insect.name}`)}
+						<li class="flex items-center gap-3 py-2">
+							<div class="min-w-0 flex-1">
+								<InsectCard name={insect.name} count={insect.count} />
+							</div>
+							<div class="flex shrink-0 items-center gap-1">
+								<Button
+									variant="outline"
+									size="icon-sm"
+									aria-label={$_('cards.kinds.fewer', { values: { group } })}
+									disabled={kinds <= 1}
+									onclick={() => changeKinds(insect.name, kinds - 1)}
+								>
+									−
+								</Button>
+								<span class="min-w-16 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">
+									{$_('cards.kinds.value', { values: { n: kinds } })}
+								</span>
+								<Button
+									variant="outline"
+									size="icon-sm"
+									aria-label={$_('cards.kinds.more', { values: { group } })}
+									disabled={kinds >= maxKinds($sessionStore.taps, insect.name)}
+									onclick={() => changeKinds(insect.name, kinds + 1)}
+								>
+									+
+								</Button>
+							</div>
+						</li>
 					{/each}
-				</div>
+				</ul>
 			</CardContent>
 		{/if}
 	</Card>

@@ -9,7 +9,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import VoiceCapture from '$lib/components/VoiceCapture.svelte';
 	import DiscardObservation from '$lib/components/DiscardObservation.svelte';
-	import { isVoiceBetaEnabled } from '$lib/voice/beta';
+	import { isVoiceEnabled } from '$lib/voice/beta';
 
 	export let insectTypes: InsectType[] = [];
 
@@ -19,12 +19,12 @@
 	let elapsedSeconds = 0;
 	let interval: ReturnType<typeof setInterval>;
 	let buttonScales: Record<string, number> = {};
-	/** Voice ID is in testing — only shown on devices that opted in with ?voice=1. */
+	/** Shown unless this device hid it with ?voice=0 (see $lib/voice/beta). */
 	let voiceEnabled = false;
 
 	onMount(() => {
 		interval = setInterval(tick, 1000);
-		voiceEnabled = isVoiceBetaEnabled();
+		voiceEnabled = isVoiceEnabled();
 	});
 
 	onDestroy(() => {

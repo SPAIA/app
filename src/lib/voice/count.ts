@@ -98,7 +98,12 @@ export function addVoiceSightings(
 			voice: {
 				utteranceId: rec.utteranceId,
 				sighting: i,
-				taxon: s.taxon && { key: s.taxon.key, name: s.taxon.name, rank: s.taxon.rank.toLowerCase() },
+				taxon: s.taxon && {
+					key: s.taxon.key,
+					name: s.taxon.name,
+					rank: s.taxon.rank.toLowerCase(),
+					lineage: s.taxon.classification.map((c) => c.name)
+				},
 				vague: s.count === null,
 				confidence: s.confidence
 			}

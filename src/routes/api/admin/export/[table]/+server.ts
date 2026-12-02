@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { getProfile } from '$lib/server/db/profiles';
 import { getAllSpotsForExport } from '$lib/server/db/spots';
 import { getAllSessionsForExport } from '$lib/server/db/sessions';
-import { getAllSightingsForExport, getJoinedObservationsForExport } from '$lib/server/db/sightings';
+import { getAllGroupKindsForExport, getAllSightingsForExport, getJoinedObservationsForExport } from '$lib/server/db/sightings';
 import { getAllWeatherObservationsForExport } from '$lib/server/db/weather';
 import { getAllEmailSignupsForExport } from '$lib/server/db/emailSignups';
 import { getAllVoiceUtterancesForExport } from '$lib/server/db/voiceUtterances';
@@ -13,6 +13,7 @@ const EXPORTS = {
 	spots: getAllSpotsForExport,
 	sessions: getAllSessionsForExport,
 	sightings: getAllSightingsForExport,
+	group_kinds: getAllGroupKindsForExport,
 	weather_observations: getAllWeatherObservationsForExport,
 	observations: getJoinedObservationsForExport,
 	email_signups: getAllEmailSignupsForExport,

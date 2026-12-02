@@ -103,6 +103,14 @@ CREATE TABLE sightings (
 );
 CREATE UNIQUE INDEX idx_sightings_tap_id ON sightings(session_id, tap_id);
 
+CREATE TABLE session_group_kinds (
+	session_id TEXT NOT NULL,
+	insect_type_id INTEGER,
+	insect_name TEXT NOT NULL,
+	kinds INTEGER NOT NULL CHECK (kinds >= 1),
+	PRIMARY KEY (session_id, insect_name)
+);
+
 CREATE TABLE session_creatures (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	session_id TEXT NOT NULL,

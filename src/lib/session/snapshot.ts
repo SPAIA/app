@@ -51,6 +51,10 @@ export const SessionSnapshotSchema = z.object({
 			label: z.string().nullable()
 		})
 	),
+	/** How many different kinds of each group were seen, for the groups the observer was asked about. */
+	kinds: z
+		.array(z.object({ insectName: z.string(), kinds: z.number().int().min(1).max(1000) }))
+		.optional(),
 	status: z.enum(['in_progress', 'complete']),
 	/** Present only when the observer consented to share their mood data anonymously. */
 	moodBefore: z.number().int().min(1).max(5).nullish(),
@@ -102,6 +106,9 @@ export function toSnapshot(s: SessionState): SessionSnapshot | null {
 		// set of UI options, see CardsStep's creatureOptions) — narrow here at the
 		// one point that needs the literal union, rather than tightening the
 		// whole store's type for a UI-only concern.
+		kinds: Object.entries(s.kinds)
+			.filter(([name]) => s.counts[name] > 0)
+			.map(([insectName, kinds]) => ({ insectName, kinds })),
 		creatures: s.otherCreatures as SessionSnapshot['creatures'],
 		status: s.status,
 		moodBefore: s.moodShareConsent ? s.moodBefore : null,

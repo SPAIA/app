@@ -245,6 +245,12 @@ export async function syncSessionSnapshot(
 			db
 				.prepare('INSERT INTO session_creatures (session_id, creature, label) VALUES (?, ?, ?)')
 				.bind(snapshot.id, c.creature, c.label)
+		),
+		db.prepare('DELETE FROM session_group_kinds WHERE session_id = ?').bind(snapshot.id),
+		...(snapshot.kinds ?? []).map((k) =>
+			db
+				.prepare('INSERT INTO session_group_kinds (session_id, insect_type_id, insect_name, kinds) VALUES (?, ?, ?, ?)')
+				.bind(snapshot.id, insectTypeByName.get(k.insectName)?.id ?? null, k.insectName, k.kinds)
 		)
 	];
 
@@ -441,6 +447,7 @@ export async function deleteSession(db: D1Database, sessionId: string, spotId: n
 	const statements: D1PreparedStatement[] = [
 		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(sessionId),
 		db.prepare('DELETE FROM session_creatures WHERE session_id = ?').bind(sessionId),
+		db.prepare('DELETE FROM session_group_kinds WHERE session_id = ?').bind(sessionId),
 		db.prepare("DELETE FROM media WHERE entity_type = 'session' AND entity_id = ?").bind(sessionId),
 		db.prepare('DELETE FROM voice_utterances WHERE session_id = ?').bind(sessionId),
 		db.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId)

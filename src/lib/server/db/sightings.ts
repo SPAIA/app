@@ -102,6 +102,19 @@ export async function getAllSightingsForExport(db: D1Database): Promise<Record<s
 	return result.results;
 }
 
+/** How many kinds of each group every count saw (see migrations/0048), with the count's spot and individuals. */
+export async function getAllGroupKindsForExport(db: D1Database): Promise<Record<string, unknown>[]> {
+	const result = await db
+		.prepare(
+			`SELECT k.session_id, s.spot_id, s.started_at, k.insect_name, k.kinds,
+			        (SELECT COUNT(*) FROM sightings x WHERE x.session_id = k.session_id AND x.insect_name = k.insect_name) AS individuals
+			 FROM session_group_kinds k JOIN sessions s ON s.id = k.session_id
+			 ORDER BY s.started_at ASC, k.insect_name ASC`
+		)
+		.all<Record<string, unknown>>();
+	return result.results;
+}
+
 /** One row per sighting, joined through its session to the spot it was recorded at and the weather matched to that session — the shape data-viz comparisons across spots/weather/sightings actually want. */
 export async function getJoinedObservationsForExport(db: D1Database): Promise<Record<string, unknown>[]> {
 	const result = await db

@@ -83,6 +83,14 @@ describe('syncSessionSnapshot', () => {
 		]);
 	});
 
+	it('stores how many kinds of each group were seen, replacing them on every sync', async () => {
+		const flies = [tap('bee', '2026-01-01T10:00:00.000Z'), tap('bee', '2026-01-01T10:00:01.000Z')];
+		await syncSessionSnapshot(db, makeSnapshot({ revision: 1, sightings: flies, kinds: [{ insectName: 'bee', kinds: 1 }] }), null);
+		await syncSessionSnapshot(db, makeSnapshot({ revision: 2, sightings: flies, kinds: [{ insectName: 'bee', kinds: 2 }] }), null);
+		const rows = db.raw.prepare('SELECT insect_type_id, insect_name, kinds FROM session_group_kinds WHERE session_id = ?').all('sess-1');
+		expect(rows).toEqual([{ insect_type_id: 1, insect_name: 'bee', kinds: 2 }]);
+	});
+
 	it('replacing sighting counts: syncing A then B leaves the database matching B', async () => {
 		const bees5 = Array.from({ length: 5 }, (_, i) => tap('bee', `2026-01-01T10:00:0${i}.000Z`));
 		await syncSessionSnapshot(db, makeSnapshot({ revision: 1, sightings: bees5 }), null);

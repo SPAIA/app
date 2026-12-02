@@ -19,7 +19,7 @@
 	import type { CapturedUtterance, SegmenterPhase } from '$lib/voice/segmenter';
 
 	/**
-	 * Hands-free voice capture during a count (testing — see $lib/voice/beta).
+	 * Hands-free voice capture during a count (see $lib/voice/beta).
 	 * Records what the observer says, one utterance at a time. The server
 	 * transcribes each recording and names the animals in it; they join the
 	 * count like button taps, and show here as suggestions to tap and correct.
