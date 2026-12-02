@@ -2,12 +2,15 @@ import { CAPTURE_CONFIG, type UtteranceUpload } from './config';
 import type { SessionAuth } from './capture';
 import type { CapturedUtterance } from './segmenter';
 import { encodeWav } from './wav';
+import type { Resolution } from './resolve';
 
 export type UploadState = 'saving' | 'saved' | 'failed';
 
 export interface UploadOutcome {
 	state: UploadState;
 	transcript: string | null;
+	/** The sightings the server named in it; null when it found none it could name, or failed. */
+	resolution: Resolution | null;
 }
 
 /** Backoff between attempts. 409 (session not synced yet), 5xx and network errors are retried; other 4xx are final. */
@@ -53,15 +56,15 @@ export async function uploadUtterance(
 			form.set('audio', audio, `${utterance.id}.wav`);
 			const res = await fetch('/api/voice/utterances', { method: 'POST', body: form });
 			if (res.ok) {
-				const body = (await res.json()) as { transcript: string | null };
-				return { state: 'saved', transcript: body.transcript };
+				const body = (await res.json()) as { transcript: string | null; resolution?: Resolution | null };
+				return { state: 'saved', transcript: body.transcript, resolution: body.resolution ?? null };
 			}
 			if (res.status !== 409 && res.status < 500) throw new FinalUploadError(`upload ${res.status}`);
 		} catch (err) {
-			if (err instanceof FinalUploadError) return { state: 'failed', transcript: null };
+			if (err instanceof FinalUploadError) return { state: 'failed', transcript: null, resolution: null };
 			// Network error — retry below.
 		}
-		if (attempt >= RETRY_DELAYS_MS.length) return { state: 'failed', transcript: null };
+		if (attempt >= RETRY_DELAYS_MS.length) return { state: 'failed', transcript: null, resolution: null };
 		await sleep(RETRY_DELAYS_MS[attempt]);
 	}
 }

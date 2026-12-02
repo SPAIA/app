@@ -1,4 +1,5 @@
 import type { Session } from '$lib/types';
+import { COL_XR_CHECKLIST } from '$lib/voice/resolve';
 import type { SessionSnapshot } from '$lib/session/snapshot';
 import { updateStreak } from '$lib/gamification';
 import type { D1Database, D1PreparedStatement } from './d1';
@@ -132,7 +133,7 @@ export async function syncSessionSnapshot(
 	}
 
 	const insectTypes = await getInsectTypes(db);
-	const insectTypeId = new Map(insectTypes.map((i) => [i.name, i.id]));
+	const insectTypeByName = new Map(insectTypes.map((i) => [i.name, i]));
 
 	const previousCompletedAt = existing?.completed_at ?? null;
 	const isFirstCompletion = previousCompletedAt === null && snapshot.status === 'complete';
@@ -211,13 +212,34 @@ export async function syncSessionSnapshot(
 				snapshot.moodAfterNote ?? null
 			),
 		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(snapshot.id),
-		...snapshot.sightings.map((tap) =>
-			db
+		...snapshot.sightings.map((tap) => {
+			// A button press records its group's taxon; a spoken sighting, the one the resolver named.
+			const group = insectTypeByName.get(tap.insectName);
+			const taxon = tap.voice
+				? { key: tap.voice.taxonKey, name: tap.voice.taxonName, rank: tap.voice.taxonRank }
+				: { key: group?.taxon_key ?? null, name: group?.taxon_name ?? null, rank: group?.taxon_rank ?? null };
+			return db
 				.prepare(
-					'INSERT INTO sightings (session_id, insect_type_id, insect_name, count, tapped_at, tap_id) VALUES (?, ?, ?, 1, ?, ?)'
+					`INSERT INTO sightings (session_id, insect_type_id, insect_name, count, tapped_at, tap_id,
+					 source, taxon_key, taxon_name, taxon_rank, checklist_key, utterance_id, voice_sighting, vague)
+					 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 				)
-				.bind(snapshot.id, insectTypeId.get(tap.insectName) ?? null, tap.insectName, tap.tappedAt, tap.id)
-		),
+				.bind(
+					snapshot.id,
+					group?.id ?? null,
+					tap.insectName,
+					tap.tappedAt,
+					tap.id,
+					tap.voice ? 'voice' : 'tap',
+					taxon.key,
+					taxon.name,
+					taxon.rank,
+					taxon.key ? COL_XR_CHECKLIST : null,
+					tap.voice?.utteranceId ?? null,
+					tap.voice?.sighting ?? null,
+					tap.voice?.vague ? 1 : 0
+				);
+		}),
 		db.prepare('DELETE FROM session_creatures WHERE session_id = ?').bind(snapshot.id),
 		...snapshot.creatures.map((c) =>
 			db

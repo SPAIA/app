@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb, type TestD1Database } from '$lib/db/testDb';
-import { DESCRIBE_MODEL, describeAndStore } from './describePhoto';
+import { describeAndStore } from './describePhoto';
+import { DEEPSEEK_WORKERS_AI } from './llm';
 
 let db: TestD1Database;
 
@@ -48,7 +49,7 @@ describe('describeAndStore', () => {
 	it('stores a valid description under the app (no run id)', async () => {
 		const ai = fakeAi([JSON.stringify(valid)]);
 		await describeAndStore({ AI: ai, DB: db }, photo);
-		expect(ai.calls[0].model).toBe(DESCRIBE_MODEL);
+		expect(ai.calls[0].model).toBe(DEEPSEEK_WORKERS_AI);
 		expect(stored()).toMatchObject([{ media_id: 'm1', provider: 'cloudflare', run_id: null, error: null }]);
 		expect(JSON.parse(stored()[0].description as string).scene).toBe('A verge.');
 	});
@@ -62,12 +63,12 @@ describe('describeAndStore', () => {
 
 	it('stores the error instead of throwing when every attempt fails', async () => {
 		await describeAndStore({ AI: fakeAi(['not json', 'still not json']), DB: db }, photo);
-		await describeAndStore({ AI: fakeAi([new Error('3040: Capacity temporarily exceeded')]), DB: db }, photo);
+		await describeAndStore({ AI: fakeAi([new Error('5007: No such model')]), DB: db }, photo);
 		await describeAndStore({ DB: db }, photo);
 		expect(stored().map((r) => [r.description, r.error])).toEqual([
 			[null, 'Answer is not valid JSON.'],
-			[null, '3040: Capacity temporarily exceeded'],
-			[null, 'No AI binding']
+			[null, 'Workers AI: 5007: No such model'],
+			[null, 'No language model configured (Verda, DeepSeek or the AI binding)']
 		]);
 	});
 });

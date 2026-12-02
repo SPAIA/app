@@ -13,22 +13,46 @@ import {
 	QUALITY_FLAGS,
 	VIEWPOINT_VALUES,
 	isCondition,
+	isFullyLabelled,
 	isPresence,
 	parseQualityFlags,
 	type QualityFlag,
 	type Viewpoint
 } from '$lib/habitatEval';
+import { parseDescription } from '$lib/habitatEvalDescribe';
+import { listMediaDescriptions } from '$lib/server/db/mediaDescriptions';
 
 export const load: PageServerLoad = async ({ locals, platform, params, url }) => {
 	if (!locals.user) throw redirect(303, `/auth/login?next=${encodeURIComponent(url.pathname)}`);
 	const { db, userId } = await requireAdmin(locals, platform);
 	const item = await getItem(db, params.mediaId);
 	if (!item) throw error(404, 'Photo is not in the eval set');
-	const [features, labels] = await Promise.all([
+	const [features, labels, described] = await Promise.all([
 		listFeatures(db, { activeOnly: true }),
-		getMyLabels(db, [item.media_id], userId)
+		getMyLabels(db, [item.media_id], userId),
+		// Null when the table isn't there yet (migration 0045 not applied).
+		listMediaDescriptions(db, item.media_id).catch(() => null)
 	]);
-	return { item, qualityFlags: parseQualityFlags(item.quality_flags), features, labels };
+	// Model descriptions stay off the page until the photo is labelled, so they
+	// can't steer the labels. An excluded photo has nothing left to steer.
+	const descriptionsHidden = !!item.included && !isFullyLabelled(features, labels);
+	const descriptions = descriptionsHidden
+		? []
+		: (described ?? []).flatMap((row) => {
+				const parsed = parseDescription(JSON.parse(row.description!));
+				return typeof parsed === 'string'
+					? []
+					: [{ id: row.id, prompt_version: row.prompt_version, provider: row.provider, model: row.model, run_id: row.run_id, created_at: row.created_at, description: parsed }];
+			});
+	return {
+		item,
+		qualityFlags: parseQualityFlags(item.quality_flags),
+		features,
+		labels,
+		descriptions,
+		descriptionsHidden,
+		descriptionCount: described?.length ?? null
+	};
 };
 
 export const actions: Actions = {

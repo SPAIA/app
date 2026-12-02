@@ -1,6 +1,12 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { syncSessionSnapshot, SessionWriteForbiddenError, getSessionOwner, deleteSession } from '$lib/server/db/sessions';
+import {
+	syncSessionSnapshot,
+	SessionWriteForbiddenError,
+	getSessionOwner,
+	deleteSession,
+	authorizeSessionWrite
+} from '$lib/server/db/sessions';
 import { SessionSnapshotSchema } from '$lib/session/snapshot';
 import { getProfile } from '$lib/server/db/profiles';
 
@@ -35,18 +41,23 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 	return json({ ok: true });
 };
 
-/** Delete an observation — only its signed-in owner or an admin may. */
-export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
+/**
+ * Delete an observation, with its photos and voice recordings. Whoever may
+ * write it may delete it: its signed-in owner, or for an anonymous one the
+ * device holding its write token (sent as x-write-token, so an observer can
+ * throw away a count they've just made). Admins may delete any.
+ */
+export const DELETE: RequestHandler = async ({ params, request, platform, locals }) => {
 	const db = platform?.env?.DB;
 	if (!db) throw error(503, 'Database unavailable');
-
-	const user = locals.user;
-	if (!user) throw error(401, 'Unauthorized');
 
 	const session = await getSessionOwner(db, params.id);
 	if (!session) throw error(404, 'Not found');
 
-	if (session.user_id !== user.id) {
+	const user = locals.user;
+	const access = await authorizeSessionWrite(db, params.id, request.headers.get('x-write-token'), user?.id ?? null);
+	if (access !== 'ok') {
+		if (!user) throw error(401, 'Unauthorized');
 		const profile = await getProfile(db, user.id);
 		if (profile?.role !== 'admin') throw error(403, 'Forbidden');
 	}

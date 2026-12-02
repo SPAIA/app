@@ -6,6 +6,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Spinner } from '$lib/components/ui/spinner';
+	import DiscardObservation from '$lib/components/DiscardObservation.svelte';
 
 	let email = '';
 	let submitting = false;
@@ -109,4 +110,6 @@
 			</Button>
 		</div>
 	{/if}
+
+	<DiscardObservation />
 </div>

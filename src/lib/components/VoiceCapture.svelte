@@ -4,26 +4,38 @@
 	import { get } from 'svelte/store';
 	import MicrophoneIcon from 'phosphor-svelte/lib/Microphone';
 	import { sessionStore } from '$lib/stores/session';
+	import { persistLocal } from '$lib/session/sync';
 	import { nowISO } from '$lib/time';
+	import { insectImage } from '$lib/insectImage';
+	import type { InsectType } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
+	import VoiceSightingEditor from '$lib/components/VoiceSightingEditor.svelte';
 	import { startVoiceCapture, type SessionAuth, type VoiceCaptureHandle } from '$lib/voice/capture';
 	import { uploadUtterance, type UploadState } from '$lib/voice/uploads';
 	import { getVoiceConsent, recordVoiceConsent } from '$lib/voice/beta';
+	import { addVoiceSightings, isItalicRank, narrowerTaxon, suggestionsFor } from '$lib/voice/count';
+	import type { Resolution } from '$lib/voice/resolve';
 	import type { CapturedUtterance, SegmenterPhase } from '$lib/voice/segmenter';
 
 	/**
 	 * Hands-free voice capture during a count (testing — see $lib/voice/beta).
-	 * Records what the observer says, one utterance at a time, and stores
-	 * each recording with its transcript. Nothing is counted from it yet: the
-	 * tap grid stays the record of the count.
+	 * Records what the observer says, one utterance at a time. The server
+	 * transcribes each recording and names the animals in it; they join the
+	 * count like button taps, and show here as suggestions to tap and correct.
 	 */
+
+	let { insectTypes }: { insectTypes: InsectType[] } = $props();
 
 	type Status = 'off' | 'starting' | SegmenterPhase | 'error';
 
 	let status = $state<Status>('off');
 	let consentOpen = $state(false);
-	let heard = $state<{ id: string; state: UploadState; transcript: string | null }[]>([]);
+	let heard = $state<{ id: string; state: UploadState; transcript: string | null; resolution: Resolution | null }[]>([]);
+	let editing = $state<{ utteranceId: string; sighting: number; said: string | null } | null>(null);
+	let editorOpen = $state(false);
+	/** Recordings whose sightings are still on their way, so one that finishes an earlier name waits for it. */
+	const arriving = new Map<string, Promise<void>>();
 
 	/** Set from the first tap until stop — phase updates from a capture that's being torn down are ignored. */
 	let active = $state(false);
@@ -44,12 +56,32 @@
 
 		const auth = getAuth();
 		if (!auth || !consentedAt) return;
-		heard = [{ id: utterance.id, state: 'saving' as UploadState, transcript: null }, ...heard].slice(0, 2);
+		heard = [{ id: utterance.id, state: 'saving' as UploadState, transcript: null, resolution: null }, ...heard].slice(0, 3);
 
 		const language = get(locale)?.slice(0, 2) ?? null;
-		void uploadUtterance(utterance, { auth, language, consentedAt }).then((outcome) => {
-			heard = heard.map((h) => (h.id === utterance.id ? { ...h, ...outcome } : h));
-		});
+		const counted = uploadUtterance(utterance, { auth, language, consentedAt })
+			.then(async (outcome) => {
+				heard = heard.map((h) => (h.id === utterance.id ? { ...h, ...outcome } : h));
+				const resolution = outcome.resolution;
+				if (!resolution?.sightings.length) return;
+				// "Bombus" … "terrestris": add the first before the second replaces it.
+				if (resolution.previous_utterance_id) await arriving.get(resolution.previous_utterance_id);
+				// Not if the observation was finished with and thrown away meanwhile.
+				if (get(sessionStore).sessionId !== auth.sessionId) return;
+				sessionStore.update((s) =>
+					addVoiceSightings(s, { utteranceId: utterance.id, saidAt: utterance.speechStartedAt, resolution })
+				);
+				persistLocal();
+				// Counted: a double buzz, distinct from the single one when the recording ends.
+				navigator.vibrate?.([30, 80, 30]);
+			})
+			.finally(() => arriving.delete(utterance.id));
+		arriving.set(utterance.id, counted);
+	}
+
+	function edit(utteranceId: string, sighting: number, resolution: Resolution | null) {
+		editing = { utteranceId, sighting, said: resolution?.sightings[sighting]?.said ?? null };
+		editorOpen = true;
 	}
 
 	function toggle() {
@@ -174,21 +206,59 @@
 	{#if heard.length}
 		<ul class="flex w-full flex-col gap-1">
 			{#each heard as item (item.id)}
-				<li class="truncate rounded-lg bg-background px-3 py-1.5 text-center text-[13px]">
-					{#if item.state === 'saving'}
-						<span class="text-muted-foreground">{$_('observe.voice.saving')}</span>
-					{:else if item.state === 'failed'}
-						<span class="text-destructive">{$_('observe.voice.failed')}</span>
-					{:else if item.transcript}
-						“{item.transcript}”
-					{:else}
-						<span class="text-muted-foreground">{$_('observe.voice.noWords')}</span>
+				{@const found = suggestionsFor($sessionStore.taps, item.id)}
+				<li class="rounded-lg bg-background px-3 py-1.5 text-center text-[13px]">
+					<p class="truncate">
+						{#if item.state === 'saving'}
+							<span class="text-muted-foreground">{$_('observe.voice.saving')}</span>
+						{:else if item.state === 'failed'}
+							<span class="text-destructive">{$_('observe.voice.failed')}</span>
+						{:else if item.transcript}
+							“{item.transcript}”
+						{:else}
+							<span class="text-muted-foreground">{$_('observe.voice.noWords')}</span>
+						{/if}
+					</p>
+					{#if found.length}
+						<div class="mt-1 flex flex-wrap justify-center gap-1">
+							{#each found as s (s.sighting)}
+								{@const narrower = narrowerTaxon(s, insectTypes)}
+								{@const needsCheck = s.confidence === 'low' && !s.checked}
+								<button
+									type="button"
+									class="inline-flex items-center gap-1 rounded-full border py-0.5 pl-1 pr-2 text-xs {needsCheck
+										? 'border-amber-500 bg-amber-500/10'
+										: 'border-border bg-muted'}"
+									onclick={() => edit(item.id, s.sighting, item.resolution)}
+								>
+									<img src={insectImage(s.group)} alt="" class="size-4" />
+									{#if s.vague}
+										<span class="text-muted-foreground">{$_('observe.voice.many')}</span>
+									{:else if s.count > 1}
+										<span class="tabular-nums">{s.count}×</span>
+									{/if}
+									{#if narrower}
+										<span class:italic={isItalicRank(narrower.rank)}>{narrower.name}</span>
+									{:else}
+										<span>{$_(`insect.${s.group}`)}</span>
+									{/if}
+									{#if needsCheck}
+										<span class="font-medium text-amber-700 dark:text-amber-400">{$_('observe.voice.check')}</span>
+									{/if}
+								</button>
+							{/each}
+						</div>
+					{:else if item.state === 'saved' && item.transcript}
+						<p class="text-xs text-muted-foreground">{$_('observe.voice.nothingCounted')}</p>
 					{/if}
 				</li>
 			{/each}
 		</ul>
+		<p class="text-center text-xs text-muted-foreground">{$_('observe.voice.tapToCorrect')}</p>
 	{/if}
 </div>
+
+<VoiceSightingEditor bind:open={editorOpen} target={editing} said={editing?.said ?? null} {insectTypes} />
 
 <Dialog.Root bind:open={consentOpen}>
 	<Dialog.Content class="sm:max-w-sm">

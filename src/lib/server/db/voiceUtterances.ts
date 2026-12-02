@@ -27,11 +27,28 @@ export interface VoiceUtterance {
 	consented_at: string;
 	audio_delete_after: string | null;
 	created_at: string;
+	/** JSON Resolution from $lib/voice/resolve (migration 0046); null until resolved, or when it failed. */
+	resolution: string | null;
+	resolver_version: string | null;
+	resolver_model: string | null;
+	resolution_error: string | null;
+	resolved_at: string | null;
 }
 
 export type NewVoiceUtterance = Omit<
 	VoiceUtterance,
-	'transcript' | 'stt_model' | 'stt_prompt' | 'stt_raw' | 'stt_error' | 'audio_delete_after' | 'created_at'
+	| 'transcript'
+	| 'stt_model'
+	| 'stt_prompt'
+	| 'stt_raw'
+	| 'stt_error'
+	| 'audio_delete_after'
+	| 'created_at'
+	| 'resolution'
+	| 'resolver_version'
+	| 'resolver_model'
+	| 'resolution_error'
+	| 'resolved_at'
 >;
 
 export async function getVoiceUtterance(db: D1Database, id: string): Promise<VoiceUtterance | null> {
@@ -89,6 +106,41 @@ export async function saveTranscription(
 		.run();
 }
 
+/**
+ * The utterance spoken just before this one in the same session, if it has a
+ * transcript: context for the resolver when a name runs across two utterances.
+ */
+export async function previousUtterance(
+	db: D1Database,
+	sessionId: string,
+	speechStartedAt: string
+): Promise<Pick<VoiceUtterance, 'id' | 'transcript' | 'speech_started_at' | 'duration_ms'> | null> {
+	return db
+		.prepare(`
+			SELECT id, transcript, speech_started_at, duration_ms FROM voice_utterances
+			WHERE session_id = ? AND speech_started_at < ? AND transcript IS NOT NULL
+			ORDER BY speech_started_at DESC LIMIT 1
+		`)
+		.bind(sessionId, speechStartedAt)
+		.first<Pick<VoiceUtterance, 'id' | 'transcript' | 'speech_started_at' | 'duration_ms'>>();
+}
+
+/** Records what the resolver made of an utterance, or why it couldn't. Saving again replaces it. */
+export async function saveResolution(
+	db: D1Database,
+	id: string,
+	r: { resolution: unknown; version: string; model: string | null; error: string | null }
+): Promise<void> {
+	await db
+		.prepare(`
+			UPDATE voice_utterances
+			SET resolution = ?, resolver_version = ?, resolver_model = ?, resolution_error = ?, resolved_at = datetime('now')
+			WHERE id = ?
+		`)
+		.bind(r.resolution == null ? null : JSON.stringify(r.resolution), r.version, r.model, r.error, id)
+		.run();
+}
+
 /** Newest first, for the admin review page — without the bulky raw speech-to-text payload. */
 export async function listRecentVoiceUtterances(
 	db: D1Database,
@@ -101,6 +153,7 @@ export async function listRecentVoiceUtterances(
 				v.audio_started_at, v.speech_started_at, v.speech_ended_at, v.closed_at, v.close_reason,
 				v.turn_checks, v.capture_config, v.language, v.transcript, v.stt_model, v.stt_prompt,
 				v.stt_error, v.consented_at, v.audio_delete_after, v.created_at,
+				v.resolution, v.resolver_version, v.resolver_model, v.resolution_error, v.resolved_at,
 				sp.name AS spot_name
 			FROM voice_utterances v
 			JOIN sessions s ON s.id = v.session_id

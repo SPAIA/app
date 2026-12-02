@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
 import { browser } from '$app/environment';
-import { sessionStore } from '$lib/stores/session';
+import { resetSession, sessionStore } from '$lib/stores/session';
 import { toSnapshot, saveLocalSnapshot, removeLocalSnapshot, type SessionSnapshot } from './snapshot';
 
 /**
@@ -111,6 +111,40 @@ export async function completeSessionSync(): Promise<void> {
 function syncTick(): void {
 	if (get(sessionStore).step === 'observe') void syncNow();
 	else void syncIfDirty();
+}
+
+/**
+ * Throws the current observation away: stops syncing it, deletes what reached
+ * the server (photos and voice recordings too) and forgets the local copy.
+ * Returns false, keeping everything, when the server couldn't be reached or
+ * refused; syncing then carries on as before. On success the caller should
+ * navigate away.
+ */
+export async function discardSession(): Promise<boolean> {
+	const s = get(sessionStore);
+	const wasSyncing = timer !== null;
+	// Stop first and let any sync in flight land, or it could recreate the session after the delete.
+	stopSessionSync();
+	await syncInFlight;
+
+	if (s.sessionId) {
+		const res = await fetch(`/api/sessions/${s.sessionId}`, {
+			method: 'DELETE',
+			headers: s.writeToken ? { 'x-write-token': s.writeToken } : {}
+		}).catch(() => null);
+		// 404: it never reached the server, so there's nothing there to delete.
+		if (!res || (!res.ok && res.status !== 404)) {
+			if (wasSyncing) startSessionSync();
+			return false;
+		}
+		removeLocalSnapshot(s.sessionId);
+	}
+	// Forget it now, so nothing still in flight (a voice upload, say) can save it
+	// again, but stay on the current step until the caller navigates away.
+	resetSession();
+	sessionStore.update((x) => ({ ...x, step: s.step }));
+	resetSyncProgress();
+	return true;
 }
 
 /** Starts the 30s background sync while an observation is active. Call once when the observe page mounts; pair with stopSessionSync on unmount. */

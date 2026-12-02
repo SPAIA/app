@@ -10,6 +10,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import LabelGrid from '$lib/components/habitatEval/LabelGrid.svelte';
+	import DescriptionPanel from '$lib/components/habitatEval/DescriptionPanel.svelte';
 	import { TOGGLE_ON } from '$lib/components/habitatEval/styles';
 	import {
 		QUALITY_FLAGS,
@@ -229,4 +230,6 @@
 			{/if}
 		</div>
 	</form>
+
+	<DescriptionPanel descriptions={data.descriptions} hidden={data.descriptionsHidden} count={data.descriptionCount} />
 </div>

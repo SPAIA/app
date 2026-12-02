@@ -36,6 +36,9 @@ declare global {
 				EMAIL_FROM: string;
 				STADIA_API_KEY: string;
 				DEEPSEEK_API_KEY: string;
+				/** Optional: DeepSeek on Verda, tried before Workers AI ($lib/server/llm). */
+				VERDA_INFERENCE_BASE_URL?: string;
+				VERDA_INFERENCE_API_KEY?: string;
 				VISUAL_CROSSING_API_KEY: string;
 				STRIPE_SECRET_KEY: string;
 				STRIPE_WEBHOOK_SECRET: string;

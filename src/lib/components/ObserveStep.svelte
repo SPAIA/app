@@ -8,6 +8,7 @@
 	import type { InsectType } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
 	import VoiceCapture from '$lib/components/VoiceCapture.svelte';
+	import DiscardObservation from '$lib/components/DiscardObservation.svelte';
 	import { isVoiceBetaEnabled } from '$lib/voice/beta';
 
 	export let insectTypes: InsectType[] = [];
@@ -165,7 +166,7 @@
 		</div>
 
 		{#if voiceEnabled}
-			<VoiceCapture />
+			<VoiceCapture {insectTypes} />
 		{/if}
 
 		<!-- Sync status: never let the observer believe a count is safely saved when it isn't yet. -->
@@ -214,5 +215,6 @@
 		<Button variant="ghost" size="sm" class="text-muted-foreground" onclick={advance}>
 			{$_('observe.timer.finish')}
 		</Button>
+		<DiscardObservation />
 	</div>
 </div>

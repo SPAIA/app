@@ -91,7 +91,15 @@ CREATE TABLE sightings (
 	insect_name TEXT NOT NULL,
 	count INTEGER DEFAULT 1,
 	tapped_at TEXT,
-	tap_id TEXT
+	tap_id TEXT,
+	source TEXT NOT NULL DEFAULT 'tap',
+	taxon_key TEXT,
+	taxon_name TEXT,
+	taxon_rank TEXT,
+	checklist_key TEXT,
+	utterance_id TEXT,
+	voice_sighting INTEGER,
+	vague INTEGER NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX idx_sightings_tap_id ON sightings(session_id, tap_id);
 
@@ -133,7 +141,10 @@ CREATE TABLE insect_types (
 	name TEXT,
 	icon TEXT,
 	sort_order INTEGER,
-	active INTEGER DEFAULT 1
+	active INTEGER DEFAULT 1,
+	taxon_key TEXT,
+	taxon_name TEXT,
+	taxon_rank TEXT
 );
 
 CREATE TABLE profiles (

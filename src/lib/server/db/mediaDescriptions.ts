@@ -40,3 +40,20 @@ export async function latestMediaDescription(
 		.bind(mediaId, promptVersion ?? null, promptVersion ?? null)
 		.first<MediaDescription & { created_at: string }>();
 }
+
+/** Every usable description of a photo, newest first: the app's own and any from eval describe runs. */
+export async function listMediaDescriptions(
+	db: D1Database,
+	mediaId: string
+): Promise<(MediaDescription & { id: number; created_at: string })[]> {
+	const { results } = await db
+		.prepare(`
+			SELECT id, media_id, prompt_version, provider, model, description, error, latency_ms, run_id, created_at
+			FROM media_descriptions
+			WHERE media_id = ? AND description IS NOT NULL
+			ORDER BY created_at DESC, id DESC
+		`)
+		.bind(mediaId)
+		.all<MediaDescription & { id: number; created_at: string }>();
+	return results;
+}

@@ -17,6 +17,8 @@
     "db:migrate:remote": "node scripts/db-migrate.mjs --remote",
     "db:migrate:status": "node scripts/db-migrate.mjs --status",
     "eval:run": "node scripts/eval-run.ts",
+    "voice:stt": "node scripts/voice-stt.ts",
+    "voice:resolve": "node scripts/voice-resolve.ts",
     "test": "vitest run"
   },
   "devDependencies": {

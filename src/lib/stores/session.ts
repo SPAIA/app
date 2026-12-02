@@ -8,12 +8,26 @@ export type SessionStep = 'moodBefore' | 'setup' | 'observe' | 'thankyou' | 'car
 /** DeepSeek Vision runs in the background right after the spot photo is taken — see SetupStep. */
 export type VisionStatus = 'none' | 'pending' | 'done' | 'error';
 
-/** A single button press, recorded at the moment it happens. */
+/** One animal counted: a button press, or one animal from something said aloud ($lib/voice/count). */
 export interface Tap {
 	/** Stable client-generated id (crypto.randomUUID()) — identity for reconciliation, not array position. */
 	id: string;
+	/** The count group (insect type name), e.g. 'Bees'. */
 	name: string;
-	tappedAt: string; // ISO timestamp of the actual press
+	tappedAt: string; // ISO timestamp of the actual press, or of when it was said
+	/** Set on sightings from voice; a tap without it is a button press. */
+	voice?: {
+		utteranceId: string;
+		/** Which of the recording's suggestions this came from; one suggestion can be several taps. */
+		sighting: number;
+		/** The taxon the resolver named, or the group's own after a correction; null when it named none. */
+		taxon: { key: string; name: string; rank: string } | null;
+		/** Stands for an uncounted amount ("a lot of ants"). */
+		vague: boolean;
+		confidence: 'high' | 'medium' | 'low' | null;
+		/** The observer has kept or corrected it. Local only: the server compares sightings with the recording's resolution. */
+		checked?: boolean;
+	};
 }
 
 export interface SessionState {

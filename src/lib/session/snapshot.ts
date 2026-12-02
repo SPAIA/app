@@ -31,7 +31,18 @@ export const SessionSnapshotSchema = z.object({
 		z.object({
 			id: z.string(),
 			insectName: z.string(),
-			tappedAt: z.string()
+			tappedAt: z.string(),
+			/** Present on sightings from voice; absent on button taps, which take their group's taxon. */
+			voice: z
+				.object({
+					utteranceId: z.string(),
+					sighting: z.number().int().nonnegative(),
+					taxonKey: z.string().nullable(),
+					taxonName: z.string().nullable(),
+					taxonRank: z.string().nullable(),
+					vague: z.boolean()
+				})
+				.optional()
 		})
 	),
 	creatures: z.array(
@@ -70,7 +81,23 @@ export function toSnapshot(s: SessionState): SessionSnapshot | null {
 		windObserved: s.windObserved,
 		focalArea: s.focalArea || null,
 		clockOffsetMs: s.clockOffsetMs,
-		sightings: s.taps.map((t) => ({ id: t.id, insectName: t.name, tappedAt: t.tappedAt })),
+		sightings: s.taps.map((t) => ({
+			id: t.id,
+			insectName: t.name,
+			tappedAt: t.tappedAt,
+			...(t.voice
+				? {
+						voice: {
+							utteranceId: t.voice.utteranceId,
+							sighting: t.voice.sighting,
+							taxonKey: t.voice.taxon?.key ?? null,
+							taxonName: t.voice.taxon?.name ?? null,
+							taxonRank: t.voice.taxon?.rank ?? null,
+							vague: t.voice.vague
+						}
+					}
+				: {})
+		})),
 		// SessionState keeps `creature` as a plain string (it's built from a fixed
 		// set of UI options, see CardsStep's creatureOptions) — narrow here at the
 		// one point that needs the literal union, rather than tightening the

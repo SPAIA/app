@@ -12,11 +12,13 @@ const MAX_BYTES = 10 * 1024 * 1024; // 10 MB — the client resizes to ~1600px f
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 // Public, stateless "how insect-friendly is this place?" check for /habitat.
-// Nothing is stored: the photo goes to DeepSeek Vision and the score comes back.
+// Nothing is stored: the photo is described and scored by DeepSeek (Verda, or
+// Workers AI as fallback; see $lib/server/habitatScore) and only the score
+// comes back.
 // Anonymous visitors get FREE_HABITAT_SCANS successful scans; signed-in users are unlimited.
 export const POST: RequestHandler = async ({ request, platform, locals, cookies }) => {
-	const apiKey = platform?.env?.DEEPSEEK_API_KEY;
-	if (!apiKey) throw error(503, 'Vision unavailable');
+	const env = platform?.env;
+	if (!env?.AI && !env?.VERDA_INFERENCE_API_KEY) throw error(503, 'Vision unavailable');
 
 	const used = readHabitatScanCount(cookies);
 	if (!locals.user && used >= FREE_HABITAT_SCANS) throw error(429, 'Free scans used up');
@@ -29,7 +31,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, cookies 
 
 	try {
 		const result = await scoreHabitatPhoto({
-			apiKey,
+			llm: env,
 			imageBytes: await file.arrayBuffer(),
 			mimeType: file.type,
 			lang: toHabitatLang(form.get('lang'))

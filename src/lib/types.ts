@@ -4,6 +4,10 @@ export interface InsectType {
 	icon: string;
 	sort_order: number;
 	active: number;
+	/** The broadest single taxon the group stands for (Catalogue of Life XR); null for Other. Recorded on taps. */
+	taxon_key: string | null;
+	taxon_name: string | null;
+	taxon_rank: string | null;
 }
 
 /** An area like a public park — may contain many monitoring spots. */

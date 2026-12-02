@@ -18,7 +18,7 @@ import {
 	saveItem,
 	updateFeature
 } from '$lib/server/db/habitatEval';
-import { latestMediaDescription, saveMediaDescription } from '$lib/server/db/mediaDescriptions';
+import { latestMediaDescription, listMediaDescriptions, saveMediaDescription } from '$lib/server/db/mediaDescriptions';
 
 const migration = (name: string) => readFileSync(new URL(`../../../migrations/${name}`, import.meta.url), 'utf8');
 const MIGRATIONS = [
@@ -345,6 +345,18 @@ describe('media descriptions', () => {
 		expect((await latestMediaDescription(db, 'm1'))?.description).toBe('{"scene":"A verge."}');
 		expect((await latestMediaDescription(db, 'm1', 'describe-v1'))?.description).toBe('{"scene":"old"}');
 		expect(await latestMediaDescription(db, 'm2')).toBeNull();
+	});
+
+	it('lists every usable description of a photo, newest first', async () => {
+		await saveMediaDescription(db, row({ prompt_version: 'describe-v1', run_id: 'run-a' }));
+		db.raw.exec("UPDATE media_descriptions SET created_at = '2026-11-30 10:00:00'");
+		await saveMediaDescription(db, row());
+		await saveMediaDescription(db, row({ description: null, error: 'Empty answer' }));
+		const listed = await listMediaDescriptions(db, 'm1');
+		expect(listed.map((d) => [d.prompt_version, d.run_id])).toEqual([
+			['describe-v2', null],
+			['describe-v1', 'run-a']
+		]);
 	});
 
 	it('keeps one row per photo for an eval run, so a run can be saved again', () => {

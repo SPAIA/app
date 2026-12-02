@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -23,6 +25,12 @@
 	const wouldHaveSplit = $derived(
 		data.utterances.filter((u) => u.turnChecks.some((c) => c.superseded && c.isComplete)).length
 	);
+
+	// Low confidence is what the observer should be asked to confirm later.
+	const CONFIDENCE_VARIANT = { high: 'secondary', medium: 'outline', low: 'destructive' } as const;
+	/** Genus and species names are set in italics, as in print. */
+	const italic = (rank: string | null) => rank === 'genus' || rank === 'species' || rank === 'subspecies';
+	let naming = $state<string | null>(null);
 
 	function formatTime(iso: string) {
 		return new Date(iso).toLocaleString(undefined, {
@@ -64,6 +72,27 @@
 		</Card.Content>
 	</Card.Root>
 
+	{#if data.tally.length}
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>What the count would get</Card.Title>
+				<Card.Description>
+					Sightings named from these recordings, by count group. Vague amounts ("a lot of ants") are listed apart,
+					since they aren't a number.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="flex flex-wrap gap-x-8 gap-y-4">
+				{#each data.tally as t (t.group)}
+					<div class="flex flex-col gap-1">
+						<span class="spaia-inset-label text-muted-foreground">{t.group}</span>
+						<span class="spaia-inset-value tabular">{t.counted}</span>
+						{#if t.vague}<span class="text-xs text-muted-foreground">+ {t.vague} vague</span>{/if}
+					</div>
+				{/each}
+			</Card.Content>
+		</Card.Root>
+	{/if}
+
 	{#each data.utterances as u (u.id)}
 		<Card.Root>
 			<Card.Content class="space-y-3">
@@ -81,6 +110,66 @@
 					<p class="text-sm text-destructive">Transcription failed: {u.sttError}</p>
 				{:else}
 					<p class="text-sm text-muted-foreground">No transcript</p>
+				{/if}
+
+				{#if u.transcript}
+					<div class="space-y-2 rounded-lg border border-border p-3">
+						{#if u.sightings?.length}
+							<ul class="space-y-2">
+								{#each u.sightings as s, i (i)}
+									<li class="text-sm" class:opacity-50={s.replacedBy}>
+										<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1" class:line-through={s.replacedBy}>
+											<span class="tabular font-semibold">{s.count === null ? 'many' : `${s.count}×`}</span>
+											{#if s.taxonName}
+												<span class:italic={italic(s.rank)}>{s.taxonName}</span>
+												<span class="text-xs text-muted-foreground">{s.rank}</span>
+											{:else}
+												<span class="text-muted-foreground">No match for {s.unmatched.join(', ')}</span>
+											{/if}
+											<span class="font-medium">→ {s.group}</span>
+											{#if s.confidence}
+												<Badge variant={CONFIDENCE_VARIANT[s.confidence]}>{s.confidence}</Badge>
+											{/if}
+										</div>
+										<p class="text-xs text-muted-foreground">
+											“{s.said}” · {s.identifiedBy}{s.misheard ? ', misheard' : ''}{s.completesPrevious
+												? ', finishes the previous recording'
+												: ''}{s.replacedBy ? ' · replaced by the next recording' : ''}
+										</p>
+									</li>
+								{/each}
+							</ul>
+						{:else if u.sightings}
+							<p class="text-sm text-muted-foreground">No sightings in this recording.</p>
+						{:else if u.resolutionError}
+							<p class="text-sm text-destructive">Naming failed: {u.resolutionError}</p>
+						{:else}
+							<p class="text-sm text-muted-foreground">Not named yet.</p>
+						{/if}
+						{#if u.ignored.length}
+							<p class="text-xs text-muted-foreground">Ignored: {u.ignored.map((w) => `“${w}”`).join(', ')}</p>
+						{/if}
+						<form
+							method="POST"
+							action="?/resolve"
+							use:enhance={() => {
+								naming = u.id;
+								return async ({ update }) => {
+									await update({ reset: false });
+									naming = null;
+								};
+							}}
+							class="flex flex-wrap items-center justify-between gap-2"
+						>
+							<span class="font-mono text-[10px] font-medium text-muted-foreground">
+								{u.resolverVersion ?? ''}{u.resolverModel ? ` · ${u.resolverModel}` : ''}
+							</span>
+							<input type="hidden" name="id" value={u.id} />
+							<Button type="submit" variant="ghost" size="sm" disabled={naming === u.id}>
+								{naming === u.id ? 'Naming…' : u.sightings ? 'Name again' : 'Name it'}
+							</Button>
+						</form>
+					</div>
 				{/if}
 
 				{#if u.hasAudio}

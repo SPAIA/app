@@ -101,6 +101,22 @@ export const formatConditionList = (conditions: FeatureCondition[]) =>
 export const conditionLabel = (f: Pick<EvalFeature, 'conditions'>, id: string | null | undefined) =>
 	conditionOptions(f).find((c) => c.id === id)?.label ?? id ?? undefined;
 
+/**
+ * Whether a reviewer has labelled every active feature of a photo under its
+ * current definition, with a condition where one is due: the same rule as the
+ * labelling queue (ITEM_LABELLED_SQL in $lib/server/db/habitatEval).
+ */
+export function isFullyLabelled(
+	features: Pick<EvalFeature, 'id' | 'revision' | 'conditions'>[],
+	labels: { feature_id: string; feature_revision: number; presence: Presence; condition: string | null }[]
+): boolean {
+	return features.every((f) => {
+		const l = labels.find((x) => x.feature_id === f.id);
+		if (!l || l.feature_revision !== f.revision) return false;
+		return l.presence !== 'present' || !f.conditions.length || isCondition(f, l.condition);
+	});
+}
+
 export const isPresence = (v: unknown): v is Presence => PRESENCE_VALUES.includes(v as Presence);
 export const isChange = (v: unknown): v is ChangeType => CHANGE_VALUES.includes(v as ChangeType);
 

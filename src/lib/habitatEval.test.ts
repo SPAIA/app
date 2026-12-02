@@ -3,6 +3,7 @@ import {
 	conditionOptions,
 	formatConditionList,
 	isCondition,
+	isFullyLabelled,
 	parseConditionList,
 	parseQualityFlags,
 	suggestChange
@@ -74,5 +75,23 @@ describe('condition lists', () => {
 		expect(isCondition(f, 'purple')).toBe(false);
 		expect(conditionOptions({ conditions: [] })).toEqual([]);
 		expect(isCondition({ conditions: [] }, 'unclear')).toBe(false);
+	});
+});
+
+describe('isFullyLabelled', () => {
+	const features = [
+		{ id: 'grass', revision: 2, conditions: [{ id: 'green', label: 'Green' }] },
+		{ id: 'stones', revision: 1, conditions: [] }
+	];
+	const label = (feature_id: string, presence: 'present' | 'absent' | 'unknown', condition: string | null = null, feature_revision = feature_id === 'grass' ? 2 : 1) =>
+		({ feature_id, feature_revision, presence, condition });
+
+	it('needs every feature, under its current definition, with a condition where one is due', () => {
+		expect(isFullyLabelled(features, [label('grass', 'present', 'green'), label('stones', 'absent')])).toBe(true);
+		expect(isFullyLabelled(features, [label('grass', 'present', 'unclear'), label('stones', 'unknown')])).toBe(true);
+		expect(isFullyLabelled(features, [label('grass', 'present', 'green')])).toBe(false);
+		expect(isFullyLabelled(features, [label('grass', 'present'), label('stones', 'absent')])).toBe(false);
+		expect(isFullyLabelled(features, [label('grass', 'present', 'brown'), label('stones', 'absent')])).toBe(false);
+		expect(isFullyLabelled(features, [label('grass', 'absent', null, 1), label('stones', 'absent')])).toBe(false);
 	});
 });

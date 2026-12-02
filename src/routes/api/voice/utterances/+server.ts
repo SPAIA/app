@@ -4,6 +4,9 @@ import { CAPTURE_CONFIG, UtteranceUploadSchema } from '$lib/voice/config';
 import { authorizeSessionWrite } from '$lib/server/db/sessions';
 import { getVoiceUtterance, insertVoiceUtterance, saveTranscription } from '$lib/server/db/voiceUtterances';
 import { STT_MODEL, transcribe } from '$lib/server/voice/transcribe';
+import { resolveAndStore } from '$lib/server/voice/resolveAndStore';
+import { STT_HINT, isHintEcho } from '$lib/voice/stt';
+import type { Resolution } from '$lib/voice/resolve';
 import { InvalidWavError, parseWav, VOICE_SAMPLE_RATE } from '$lib/server/voice/wav';
 
 /** The longest utterance the client sends, as 16-bit PCM, with some slack. */
@@ -13,7 +16,9 @@ const MAX_AUDIO_BYTES = Math.ceil(((CAPTURE_CONFIG.maxUtteranceMs + 2000) / 1000
  * Stores one spoken utterance from a count: the audio goes to R2 (MEDIA,
  * under voice/ — not a `media` row, so it's never publicly served), the row
  * goes in voice_utterances, then the audio is transcribed and the
- * transcript returned.
+ * transcript returned with the sightings the resolver named in it
+ * ($lib/server/voice/resolveAndStore), for the count to add and the observer
+ * to correct.
  *
  * Idempotent on the client-minted utterance id: a retry after a lost
  * response returns the stored row instead of storing it twice. 409 means
@@ -50,7 +55,12 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const existing = await getVoiceUtterance(db, meta.id);
 	if (existing) {
 		if (existing.session_id !== meta.sessionId) return json({ error: 'Forbidden' }, { status: 403 });
-		return json({ id: existing.id, transcript: existing.transcript });
+		// A retry after a lost response: hand back what was stored, never name it twice.
+		return json({
+			id: existing.id,
+			transcript: existing.transcript,
+			resolution: existing.resolution ? JSON.parse(existing.resolution) : null
+		});
 	}
 
 	const bytes = await audio.arrayBuffer();
@@ -89,14 +99,42 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	if (ai) {
 		try {
 			const result = await transcribe(ai, bytes, meta.language);
-			transcript = result.text;
-			await saveTranscription(db, meta.id, { transcript, model: STT_MODEL, prompt: null, raw: result.raw, error: null });
+			// A near-silent scrap that came back as the hint's own words is kept for
+			// review (stt_raw) but not passed on as something the observer said.
+			const echo = isHintEcho(result.text, durationMs);
+			transcript = echo ? null : result.text;
+			await saveTranscription(db, meta.id, {
+				transcript,
+				model: STT_MODEL,
+				prompt: result.prompt,
+				raw: result.raw,
+				error: echo ? `Discarded: a ${durationMs} ms clip came back as words from the vocabulary hint ("${result.text}")` : null
+			});
 		} catch (err) {
 			console.error('Transcription failed', err);
 			const message = (err instanceof Error ? err.message : String(err)).slice(0, 1000);
-			await saveTranscription(db, meta.id, { transcript: null, model: STT_MODEL, prompt: null, raw: null, error: message });
+			await saveTranscription(db, meta.id, { transcript: null, model: STT_MODEL, prompt: STT_HINT, raw: null, error: message });
 		}
 	}
 
-	return json({ id: meta.id, transcript });
+	// Name the sightings now, so the count can show them (about 1–3 s with
+	// Verda). The answer is also stored on the row for review. If the language
+	// model is slow, answer without it rather than hold the recording up: it
+	// still finishes in the background and is stored for review.
+	let resolution: Resolution | null = null;
+	if (transcript && platform) {
+		const resolving = resolveAndStore(platform.env, {
+			id: meta.id,
+			sessionId: meta.sessionId,
+			speechStartedAt: meta.speechStartedAt,
+			transcript
+		});
+		platform.ctx.waitUntil(resolving);
+		resolution = await Promise.race([resolving, new Promise<null>((r) => setTimeout(() => r(null), RESOLVE_WAIT_MS))]);
+	}
+
+	return json({ id: meta.id, transcript, resolution });
 };
+
+/** How long an upload waits for the sightings to be named before answering without them. */
+const RESOLVE_WAIT_MS = 15_000;

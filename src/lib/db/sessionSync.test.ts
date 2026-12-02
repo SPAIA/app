@@ -3,6 +3,7 @@ import { createTestDb, type TestD1Database } from './testDb';
 import { syncSessionSnapshot, claimSessionsByIds, completeExpiredSessions, SessionWriteForbiddenError } from '$lib/server/db/sessions';
 import { getProfile } from '$lib/server/db/profiles';
 import type { SessionSnapshot } from '$lib/session/snapshot';
+import { COL_XR_CHECKLIST } from '$lib/voice/resolve';
 
 const TOKEN = 'test-write-token-0000000000000000';
 const OTHER_TOKEN = 'someone-elses-token-0000000000000';
@@ -51,6 +52,35 @@ describe('syncSessionSnapshot', () => {
 		db = createTestDb();
 		await seedSpot(db);
 		await seedInsectType(db, 'bee');
+	});
+
+	it('stores a taxon with every sighting: a tap takes its group’s, a spoken one keeps what was named', async () => {
+		db.raw.prepare("UPDATE insect_types SET taxon_key = '625GP', taxon_name = 'Apoidea', taxon_rank = 'superfamily' WHERE name = 'bee'").run();
+		const spoken = (sighting: number, voice: { taxonKey: string | null; taxonName: string | null; taxonRank: string | null; vague: boolean }) => ({
+			...tap('bee', '2026-01-01T10:00:05.000Z'),
+			voice: { utteranceId: 'utt-1', sighting, ...voice }
+		});
+		await syncSessionSnapshot(
+			db,
+			makeSnapshot({
+				sightings: [
+					tap('bee', '2026-01-01T10:00:00.000Z'),
+					spoken(0, { taxonKey: 'MFWK', taxonName: 'Bombus', taxonRank: 'genus', vague: false }),
+					spoken(1, { taxonKey: null, taxonName: null, taxonRank: null, vague: true })
+				]
+			}),
+			null
+		);
+		const rows = db.raw
+			.prepare(
+				'SELECT source, taxon_key, taxon_name, taxon_rank, checklist_key, utterance_id, voice_sighting, vague FROM sightings WHERE session_id = ? ORDER BY tapped_at, voice_sighting'
+			)
+			.all('sess-1');
+		expect(rows).toEqual([
+			{ source: 'tap', taxon_key: '625GP', taxon_name: 'Apoidea', taxon_rank: 'superfamily', checklist_key: COL_XR_CHECKLIST, utterance_id: null, voice_sighting: null, vague: 0 },
+			{ source: 'voice', taxon_key: 'MFWK', taxon_name: 'Bombus', taxon_rank: 'genus', checklist_key: COL_XR_CHECKLIST, utterance_id: 'utt-1', voice_sighting: 0, vague: 0 },
+			{ source: 'voice', taxon_key: null, taxon_name: null, taxon_rank: null, checklist_key: null, utterance_id: 'utt-1', voice_sighting: 1, vague: 1 }
+		]);
 	});
 
 	it('replacing sighting counts: syncing A then B leaves the database matching B', async () => {
