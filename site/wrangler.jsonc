@@ -1,0 +1,12 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Static assets only, no Worker script. Files sit under public/spaia-app/ so
+	// their paths match the route below, which leaves the rest of
+	// playstateprojects.com to the landing page Worker.
+	"name": "spaia-app-page",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./public"
+	},
+	"routes": [{ "pattern": "playstateprojects.com/spaia-app*", "zone_name": "playstateprojects.com" }]
+}

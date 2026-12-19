@@ -99,16 +99,23 @@ CREATE TABLE sightings (
 	checklist_key TEXT,
 	utterance_id TEXT,
 	voice_sighting INTEGER,
-	vague INTEGER NOT NULL DEFAULT 0
+	vague INTEGER NOT NULL DEFAULT 0,
+	kind INTEGER
 );
 CREATE UNIQUE INDEX idx_sightings_tap_id ON sightings(session_id, tap_id);
 
-CREATE TABLE session_group_kinds (
+CREATE TABLE session_kinds (
 	session_id TEXT NOT NULL,
 	insect_type_id INTEGER,
 	insect_name TEXT NOT NULL,
-	kinds INTEGER NOT NULL CHECK (kinds >= 1),
-	PRIMARY KEY (session_id, insect_name)
+	kind INTEGER NOT NULL CHECK (kind >= 1),
+	taxon_key TEXT,
+	taxon_name TEXT,
+	taxon_rank TEXT,
+	checklist_key TEXT,
+	checked INTEGER NOT NULL DEFAULT 0,
+	description TEXT,
+	PRIMARY KEY (session_id, insect_name, kind)
 );
 
 CREATE TABLE session_creatures (

@@ -17,9 +17,9 @@
 		},
 		{ table: 'sightings', label: 'Sightings', description: 'Every insect tap, tied to a session.' },
 		{
-			table: 'group_kinds',
-			label: 'Kinds per group',
-			description: 'How many different kinds of each group a count saw (e.g. 2 kinds of fly), with how many individuals.'
+			table: 'kinds',
+			label: 'Kinds',
+			description: 'One row per kind each count told apart (e.g. two kinds of fly): its name, whether the observer confirmed it, and how many were seen.'
 		},
 		{
 			table: 'weather_observations',

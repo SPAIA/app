@@ -43,7 +43,7 @@
 		<ul class="list-disc pl-5 text-foreground [&>li]:mt-1">
 			<li><span class="font-medium">Account data</span> — email address, and a password (stored as a salted hash) if you sign up with email/password rather than a magic link.</li>
 			<li><span class="font-medium">Profile data</span> — display name, bio, and profile photo, if you choose to add them.</li>
-			<li><span class="font-medium">Observation data</span> — the sightings you tap or say during a session, the animal group or species each one is matched to, session timing, weather, and any notes on habitat conditions or other wildlife.</li>
+			<li><span class="font-medium">Observation data</span> — the sightings you tap or say during a session, the animal group or species each one is matched to, how you sort them into kinds after the count and any names or descriptions you type for them, session timing, weather, and any notes on habitat conditions or other wildlife.</li>
 			<li><span class="font-medium">Location data</span> — GPS coordinates when you create or use a spot/space, or search for an address, and to look up weather for your session.</li>
 			<li><span class="font-medium">Photos</span> — cover images for spots and spaces you create, and the optional scene photo you take when starting an observation session, each with a written description of what it shows that an AI service produces.</li>
 			<li><span class="font-medium">Voice recordings</span> — only if you turn on voice during a count and agree to it: recordings of what you say while voice is on, their transcripts, and the animals named in them.</li>
@@ -60,6 +60,7 @@
 			<li>To show spots, spaces, and leaderboards to you and other observers.</li>
 			<li>To describe what a photo you submit shows (habitat, plants, ground cover) using an AI service, so we can pre-fill details for you and score the habitat. We keep the description with the photo, to compare places and improve how we score them. Photos you check on the habitat page are not stored: only the score comes back.</li>
 			<li>If you use voice during a count: to transcribe your recordings and name the animals in them using AI services, and add those animals to your count. We check the names against the species list of the Global Biodiversity Information Facility (GBIF); only the names are sent, nothing about you. We also keep the recordings and transcripts to test and improve voice recognition.</li>
+			<li>If you type a name or description for an animal after a count: to find its name the same way, using the same AI services and GBIF.</li>
 			<li>To look up real weather conditions for your session's time and location, from Bright Sky (a public weather API built on Deutscher Wetterdienst (DWD) open data) for German locations, or Visual Crossing for other locations.</li>
 			<li>To process payments for space/spot packs.</li>
 			<li>To understand how the app is used (which screens are opened, where people drop off) so we can fix problems and improve it.</li>
@@ -87,8 +88,8 @@
 			<li><span class="font-medium">Cloudflare</span> — hosting, database, storage for photos, avatars and voice recordings, storage of usage statistics, and AI services (Workers AI) that transcribe voice recordings and, when Verda and DeepSeek can't be reached, describe photos and name animals.</li>
 			<li><span class="font-medium">Stripe</span> — payment processing for space/spot packs.</li>
 			<li><span class="font-medium">Resend</span> — sending account emails (magic links, confirmations).</li>
-			<li><span class="font-medium">Verda</span> — an AI service hosted in the EU that describes the photos you submit and names the animals in voice transcripts.</li>
-			<li><span class="font-medium">DeepSeek</span> — a backup AI service for the same tasks, used only when Verda doesn't respond. DeepSeek is located outside the EU, in China. We send it photos and transcripts only to get the description or the animal names back.</li>
+			<li><span class="font-medium">Verda</span> — an AI service hosted in the EU that describes the photos you submit and names the animals in voice transcripts and in names or descriptions you type.</li>
+			<li><span class="font-medium">DeepSeek</span> — a backup AI service for the same tasks, used only when Verda doesn't respond. DeepSeek is located outside the EU, in China. We send it photos, transcripts and typed names or descriptions only to get the description or the animal names back.</li>
 			<li><span class="font-medium">Bright Sky</span> — a public weather API (built on Deutscher Wetterdienst open data) we query with your session's approximate location and time to record real weather conditions, for locations in Germany.</li>
 			<li><span class="font-medium">Visual Crossing</span> — a weather API we query the same way, for locations outside Germany.</li>
 			<li><span class="font-medium">Stadia Maps</span> — map tiles shown when placing a pin.</li>

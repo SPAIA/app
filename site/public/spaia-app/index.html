@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The SPAIA app · Playstate</title>
+<meta name="description" content="Field experiments in the SPAIA citizen-science app: naming insects out loud during a count, and tracking how a patch of habitat changes from the photos taken at each count.">
+<link rel="canonical" href="https://playstateprojects.com/spaia-app/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Playstate">
+<meta property="og:title" content="The SPAIA app: field experiments">
+<meta property="og:description" content="Naming insects out loud during a count, and tracking how a patch of habitat changes from the photos taken at each count.">
+<meta property="og:url" content="https://playstateprojects.com/spaia-app/">
+<meta property="og:image" content="https://playstateprojects.com/spaia-app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three top-down photos of the same weedy patch of grass, clover and dandelions, taken on three days.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EFECE7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFECE7'/%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%23111' stroke-width='3'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%23111'/%3E%3Crect x='17' y='17' width='6' height='6' fill='%23FF48B0'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="main">
+
+<header class="top">
+  <a class="brand" href="/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="4.5"/><path d="M8 0v16M0 8h16"/></svg>Playstate</a>
+  <a href="https://app.spaia.earth">Open the app</a>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow">Citizen science · Field experiments · 2026</span>
+    <h1 class="headline">The SPAIA <span class="mark">app</span></h1>
+    <p class="lead">Pick a patch of ground, watch it for five minutes, and count every small creature that turns up. This page tracks the experiments we run on top of those counts. Two are live: naming animals out loud instead of tapping, and reading habitat change from the photo taken at each count.</p>
+    <p class="small">Tom Cox · Playstate for SPAIA · Last entry 2 December 2026</p>
+  </div>
+  <figure style="margin:0">
+    <img src="img/hero.webp" width="960" height="720" alt="Three top-down photos of the same weedy patch of grass, clover and dandelions, taken on three days. The framing is different in each.">
+    <figcaption>The Kraft Pit in Pankow on 6 September, 26 September and 14 October, photographed at the start of three counts. The pole on the left belongs to a SPAIA monitor.</figcaption>
+  </figure>
+</section>
+
+<section class="grid">
+  <div><span class="eyebrow">01 · Done</span><h3><a href="#two-spots">Count the kinds</a></h3><p class="muted">Two spots 800 m apart had similar insect totals. The kinds of insect told them apart on almost every day.</p></div>
+  <div><span class="eyebrow">02 · Baseline scored</span><h3><a href="#habitat">Watch the patch change</a></h3><p class="muted">A model reads each count's photo against 13 habitat features. Against hand labels, the best run agrees on 88% of present-or-absent calls.</p></div>
+  <div><span class="eyebrow">03 · Testing</span><h3><a href="#voice">Say what you see</a></h3><p class="muted">Speak instead of tapping, and get a species, genus or family back, not only a group like "Bees".</p></div>
+</section>
+
+<section class="chapter" id="experiments">
+  <div class="prose">
+    <span class="eyebrow">Experiments</span>
+    <h2>What we're testing</h2>
+    <p>Each experiment keeps its number. When a result changes we add a dated line to its log rather than rewrite it, so the page shows how each one moved.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="ledger">
+      <thead><tr><th>No.</th><th>Experiment</th><th>Question</th><th>Status</th><th>Since</th><th>Last entry</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><a href="#two-spots">Two spots, one walk</a></td><td>Does a weedy patch hold different insects from a planted bed 800 m away?</td><td><span class="status done">Done</span></td><td>Sep 2026</td><td>23 Nov 2026</td></tr>
+        <tr><td>02</td><td><a href="#habitat">Habitat from photos</a></td><td>Can a model read habitat features from a count's photo reliably enough to track change?</td><td><span class="status">Baseline scored</span></td><td>Nov 2026</td><td>2 Dec 2026</td></tr>
+        <tr><td>03</td><td><a href="#voice">Voice identification</a></td><td>Can observers name what they see out loud, mid-count, and get a name the count can trust?</td><td><span class="status">Testing in the app</span></td><td>Nov 2026</td><td>2 Dec 2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="prose">
+    <span class="eyebrow">The count</span>
+    <h2>Five minutes, one patch</h2>
+    <p>SPAIA builds monitors that detect small creatures automatically. The app is the hand-counting side. Volunteers count at fixed spots, which gives us data now and, in time, something to check the monitors against.</p>
+    <p>An observer picks a spot, photographs it, and watches it for a set time, usually five minutes. Each time an animal lands, crawls or flies through, they tap its group: flies, ants, bees, beetles, spiders and so on. The app adds the weather from the nearest German Weather Service station. Since March 2026, observers have finished 175 counts at 31 spots.</p>
+    <p>The app started in Berlin as Bugmeister, a SPAIA and Kiezwald project. It's now just the SPAIA app, at <a href="https://app.spaia.earth">app.spaia.earth</a>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="two-spots">
+  <div class="prose">
+    <span class="eyebrow">01 · Two spots, one walk</span>
+    <h2>Count the kinds, not the total</h2>
+    <p>In September and early October two observers counted at two spots in Pankow, about 800 m apart. The Kraft Pit is an unmanaged patch beside a building site, with grasses, dandelion, clover and plantain on sandy ground, plus leaf litter, stones and a fallen branch. The flower bed is planted with canna, rudbeckia and creeping jenny on dark bare soil, with paving along one edge. On most days one person visited both within an hour, so the weather matched.</p>
+    <p>That gave 33 counts, 20 at the Kraft Pit and 13 at the flower bed. The totals didn't separate the two spots. The Kraft Pit averaged 2.9 insects a minute and the flower bed 2.2, and on the 12 days both were counted, each came out ahead six times.</p>
+    <p>The kinds of insect did. A Kraft Pit count found 4.7 groups on average, a flower bed count 2.7. On those 12 days the Kraft Pit found more groups nine times and the same number three times. It never found fewer.</p>
+  </div>
+  <figure>
+    <div class="fig mix" data-mix>
+      <div class="fig-bar">
+        <span class="legend"><span><i class="swatch-pit"></i>Kraft Pit, unmanaged, 20 counts</span><span><i class="swatch-bed"></i>Flower bed, planted, 13 counts</span></span>
+      </div>
+      <div class="fig-body">
+        <div class="row"><span class="name">Flies</span><div class="pair" tabindex="0" data-g="Flies" data-pit="4.75 18" data-bed="6.62 13"><div class="bar" style="width:67.9%"></div><div class="bar bed" style="width:94.6%"></div></div></div>
+        <div class="row"><span class="name">Ants</span><div class="pair" tabindex="0" data-g="Ants" data-pit="3.05 16" data-bed="1.00 7"><div class="bar" style="width:43.6%"></div><div class="bar bed" style="width:14.3%"></div></div></div>
+        <div class="row"><span class="name">Bees</span><div class="pair" tabindex="0" data-g="Bees" data-pit="0.93 11" data-bed="1.19 6"><div class="bar" style="width:13.3%"></div><div class="bar bed" style="width:17%"></div></div></div>
+        <div class="row"><span class="name">Wasps</span><div class="pair" tabindex="0" data-g="Wasps" data-pit="0.90 12" data-bed="0.15 2"><div class="bar" style="width:12.9%"></div><div class="bar bed" style="width:2.1%"></div></div></div>
+        <div class="row"><span class="name">Grasshoppers</span><div class="pair" tabindex="0" data-g="Grasshoppers" data-pit="0.80 9" data-bed="0 0"><div class="bar" style="width:11.4%"></div><span class="none">none</span></div></div>
+        <div class="row"><span class="name">Butterflies</span><div class="pair" tabindex="0" data-g="Butterflies" data-pit="0.75 9" data-bed="0 0"><div class="bar" style="width:10.7%"></div><span class="none">none</span></div></div>
+        <div class="row"><span class="name">Spiders</span><div class="pair" tabindex="0" data-g="Spiders" data-pit="0.55 8" data-bed="0.46 5"><div class="bar" style="width:7.9%"></div><div class="bar bed" style="width:6.6%"></div></div></div>
+        <div class="row"><span class="name">Beetles</span><div class="pair" tabindex="0" data-g="Beetles" data-pit="0.38 8" data-bed="0 0"><div class="bar" style="width:5.4%"></div><span class="none">none</span></div></div>
+        <div class="row"><span class="name">Bugs</span><div class="pair" tabindex="0" data-g="Bugs" data-pit="0.20 3" data-bed="0.15 2"><div class="bar" style="width:2.9%"></div><div class="bar bed" style="width:2.1%"></div></div></div>
+        <div class="row"><span class="name">Other</span><div class="pair" tabindex="0" data-g="Other" data-pit="1.75 17" data-bed="1.92 9"><div class="bar" style="width:25%"></div><div class="bar bed" style="width:27.4%"></div></div></div>
+        <div class="axis" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      </div>
+      <div class="readout" aria-live="polite">Hover over or tap a row to see how many counts recorded each group.</div>
+    </div>
+    <figcaption>Insects per five minutes, by group, 6 September to 14 October 2026. Two observers, one SPAIA app count per visit.</figcaption>
+  </figure>
+  <p class="pull">Butterflies, grasshoppers and beetles turned up in 8 or 9 of the Kraft Pit's 20 counts, and in none of the flower bed's 13.</p>
+  <div class="prose">
+    <p>All three live in or near the ground layer, or need grassy, weedy plants. Grasshoppers live in long grass and many beetles in litter, and butterfly caterpillars feed on wild herbs. Bare soil, mulch and paving offer them little. The flower bed's flowers draw flies, which made up 58% of everything counted there.</p>
+    <p>It's a small sample, from two observers over five weeks at the end of the season, so it shows where to look rather than proving anything. Two things carry forward. For short counts like these, the number of groups is a better headline than the total. And the difference points at the habitat, which no one was recording in a form we could compare. That's experiment 02.</p>
+  </div>
+  <ol class="log">
+    <li><time datetime="2026-11-23">23 Nov 2026</time><span>Analysis of the 33 counts. Groups per count separate the two spots; totals don't.</span></li>
+    <li><time datetime="2026-10-14">14 Oct 2026</time><span>Last count of the season at the Kraft Pit.</span></li>
+    <li><time datetime="2026-09-06">6 Sep 2026</time><span>First counts at both spots.</span></li>
+  </ol>
+</section>
+
+<section class="chapter" id="habitat">
+  <div class="prose">
+    <span class="eyebrow">02 · Habitat from photos</span>
+    <h2>Watch the patch change</h2>
+    <p>If habitat explains the counts, we need a record of it that's kept the same way every time, so that a change in the record means a change on the ground. Every count already starts with a photo. The question is whether a model can read those photos reliably.</p>
+    <p>We don't ask the model for a score. We ask it about 13 features that small creatures depend on for food, shelter and nesting, such as long grass, open flowers, bare soil, leaf litter, dead wood and stones. Each feature has a written definition. For each one the model says present, absent or unknown, gives a rough amount, and names the evidence it sees. Any score is calculated in code from those answers, with rules we can version and change.</p>
+  </div>
+  <figure>
+    <div class="fig timeline" data-timeline="data.json">
+      <noscript><p class="fig-body small">This figure needs JavaScript. The text below describes what it shows.</p></noscript>
+    </div>
+    <figcaption>The Kraft Pit at the start of each of its 20 counts, and the 13 features as DeepSeek 4.1 Flash read them (majority of three runs). Seven of the photos also have hand labels. Move the slider, or tap a cell for the model's evidence.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>Read across the rows and some features hold steady. Long grass, broad-leaved plants, open flowers and dead stems show up in all 20 counts. Others come and go. Stones appear in 5 counts and dead wood in 8. The stones and the fallen branch didn't move. The photos are handheld, and the camera caught them only some of the time.</p>
+  </div>
+  <p class="pull">Most of what changes from one count to the next is the camera, not the patch.</p>
+  <div class="prose">
+    <p>That's the first lesson for tracking change. A comparison only means something when the frame stays put, so the next round uses fixed viewpoints, such as cameras on SPAIA's own monitors.</p>
+
+    <h3>How well does it read a photo?</h3>
+    <p>To find out, one reviewer labelled 17 photos from seven spots by hand, 219 labels in all, and we scored several models against them. Agreement counts the features where both sides said present or absent.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="numbers">
+      <thead><tr><th>Model</th><th>Agreement</th><th>Found of the reviewer's "present"</th><th>Its "present" the reviewer agreed with</th><th>Time per photo</th></tr></thead>
+      <tbody>
+        <tr class="best"><td>DeepSeek 4.1 Flash, majority of 3 runs</td><td>88%</td><td>75 of 78</td><td>75 of 97</td><td>2.8 s</td></tr>
+        <tr><td>DeepSeek 4.1 Flash, single runs</td><td>85–88%</td><td>72–74 of 77–78</td><td>72–74 of 95–100</td><td>2.8 s</td></tr>
+        <tr><td>DeepSeek V4 Flash vision, reasoning on</td><td>85%</td><td>71 of 79</td><td>71 of 93</td><td>34 s</td></tr>
+        <tr><td>Inkling 2 Small, 3 runs</td><td>83–84%</td><td>69–74 of 73–77</td><td>69–74 of 95–104</td><td>13–27 s</td></tr>
+        <tr><td>Qwen 3.8 27B</td><td>82%</td><td>71 of 77</td><td>71 of 101</td><td>90 s</td></tr>
+        <tr><td>DeepSeek 4.1 Flash, describe the photo, then score the text</td><td>83%</td><td>68 of 75</td><td>68 of 93</td><td>2 s a step</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p class="small">Runs from 1 December 2026, scored against the labels as they stood on 2 December. Times are medians and depend on the provider as much as the model. A few labels made under older feature definitions are left out, so the totals differ slightly between runs.</p>
+    <p>The models land within a few points of each other, and within the spread of one model run three times. With 17 photos there's no ranking to read into that.</p>
+    <p>They find nearly everything the reviewer marked present, 90 to 96% of it. Where they disagree, the model mostly says present when the reviewer said absent, about one of its calls in four. In the best run, 19 of its 22 extra calls were leaf litter, bare soil, dead stems and dead wood. Those are questions of how much counts. Is a scatter of leaves leaf litter? Is a twig dead wood? The evidence behind one such call reads <q>One 20 cm twig top left.</q> The model saw the twig. The rubric has to say whether it counts.</p>
+    <p>Not every disagreement is the model's mistake, either. When we went back over the labels, small sticks, stones and leaves were also what the reviewer most often missed. Amounts are weaker still. On whether something is sparse, moderate or abundant, the best run matches the reviewer 57% of the time.</p>
+
+    <h3>Why we're not training a model yet</h3>
+    <p>Fine-tuning an open model such as Inkling 2 would cost a few dollars in compute. It isn't worth doing yet. A fine-tune needs hundreds of labelled photos and we have 17. Training on DeepSeek's own answers would copy its extra calls. And the errors are about thresholds, which an ecologist can write into the rubric as numbers and we can test in minutes, for cents.</p>
+    <p>Next, an ecologist reviews the 13 definitions and gives each a threshold. Then more people label photos, with a second reviewer on the hard ones. After that come fixed viewpoints, and segmentation to measure how much of the frame each feature covers.</p>
+  </div>
+  <ol class="log">
+    <li><time datetime="2026-12-02">2 Dec 2026</time><span>Six model runs scored against 17 hand-labelled photos. Best: DeepSeek 4.1 Flash, majority of three runs, 88%. Fine-tuning ruled out for now.</span></li>
+    <li><time datetime="2026-12-01">1 Dec 2026</time><span>Labelling rubric with 13 features. Describing each photo first and scoring the text scores 82–83%, close to reading the image directly.</span></li>
+    <li><time datetime="2026-11-22">22 Nov 2026</time><span>Experiment designed. A fixed list of features, scores calculated in code, hand labels as the yardstick, and no model output used as ground truth.</span></li>
+  </ol>
+</section>
+
+<section class="chapter" id="voice">
+  <div class="prose">
+    <span class="eyebrow">03 · Voice identification</span>
+    <h2>Say what you see</h2>
+    <p>Tapping a button means looking at the phone, and while you look at the phone the hoverfly leaves. The buttons are also coarse. An observer who can tell an <i>Osmia cornuta</i> on sight still has to tap Bees, and what they knew is lost.</p>
+    <p>So we're testing voice. During a count the observer says what they see, in their own words, and the app turns it into sightings.</p>
+  </div>
+  <div class="grid steps">
+    <div><span class="eyebrow">1 · Listen</span><h3>Wait for the end</h3><p>A voice detector, Silero VAD, picks out speech in the browser. Smart Turn judges from intonation whether the person has finished, so <q>a small… flying thing… bit like a hoverfly</q> stays one recording.</p></div>
+    <div><span class="eyebrow">2 · Transcribe</span><h3>Speech to text</h3><p>Whisper large v3 turbo, given a hint that lists insect names in English, Latin and German.</p></div>
+    <div><span class="eyebrow">3 · Propose</span><h3>Read the transcript</h3><p>A language model, DeepSeek 4.1 Flash, proposes sightings: the words, how many, how the animal was named, and candidate scientific names.</p></div>
+    <div><span class="eyebrow">4 · Decide</span><h3>Check the names</h3><p>GBIF matches each candidate against the Catalogue of Life. The first match is the taxon, and the count group comes from its classification, in code.</p></div>
+    <div><span class="eyebrow">5 · Rate</span><h3>Confidence from the words</h3><p>A Latin name rates higher than a common name, a common name higher than a description. Misheard names rate lower. The model never rates itself.</p></div>
+  </div>
+  <div class="prose">
+    <p>The language model never hands out database keys. It suggests names, and GBIF decides whether they exist.</p>
+
+    <h3>The first test in the app</h3>
+    <p>On 2 December we tried it in the app and made 28 recordings. These are some of them, failures included.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="voice">
+      <thead><tr><th>Transcript</th><th>What the app counted</th><th>Confidence</th><th>Right?</th></tr></thead>
+      <tbody>
+        <tr><td>Three honeybees.</td><td>3 honeybees, <i>Apis mellifera</i> (Bees)</td><td>Medium</td><td>Yes</td></tr>
+        <tr><td>Osmia cornuta.</td><td>1 <i>Osmia cornuta</i> (Bees)</td><td>High</td><td>Yes</td></tr>
+        <tr><td>three ends</td><td>3 ants, Formicidae (Ants)</td><td>Low</td><td>Yes. Whisper misheard "ants" and the resolver recovered it.</td></tr>
+        <tr><td>a hoverflame</td><td>1 hoverfly, Syrphidae (Flies)</td><td>Low</td><td>Yes</td></tr>
+        <tr><td>A lot more ants, a whole lot of ants.</td><td>Ants, a vague amount, counted once</td><td>Medium</td><td>Yes. We don't invent a number for "a lot".</td></tr>
+        <tr><td>A spider about the size of my thumbnail with a round body, a little bulbous body.</td><td>1 spider, Araneae (Spiders)</td><td>Low</td><td>Yes</td></tr>
+        <tr><td>Two wasps? No, wait. One's a wasp, one's a little bee. A honeybee?</td><td>1 wasp, 1 bee, 1 honeybee</td><td>Medium</td><td><span class="no">No.</span> The little bee and the honeybee were the same animal, counted twice.</td></tr>
+        <tr><td>Asmia Balkones</td><td>1 <i>Bombus balteatus</i> (Bees)</td><td>Low</td><td>Partly. Probably <i>Osmia bicornis</i>: right group, wrong genus.</td></tr>
+        <tr><td>Asmiakonitza</td><td>1 hoverfly, Syrphidae (Flies)</td><td>Low</td><td><span class="no">No.</span> Probably <i>Osmia cornuta</i>, a bee.</td></tr>
+        <tr><td>Twelve bumblebees, a partridge and a pear tree.</td><td>12 bumblebees, <i>Bombus</i> (Bees), plus a pheasant and a plant genus as Other</td><td>Medium</td><td>Partly. The bumblebees are right. The rest should have been ignored.</td></tr>
+        <tr><td>The weather's great today.</td><td>Nothing</td><td></td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>Latin names are the hard part. Before we gave Whisper a hint, it heard <i>Osmia cornuta</i> as <q>Asmiya Konütze</q> and <q>aus mir konnüter</q>. The hint fixed 9 of 25 test recordings. <q>2 Ents</q> became two ants and <q>war zu flehen</q> became butterfly. Two alternatives failed in their own ways. Left to detect the language itself, Whisper returned one short clip in Korean. A German-first hint invented the line <q>Untertitelung des ZDF, 2020</q>, a subtitle credit from German television.</p>
+    <p>On a scripted set of 27 recordings in English and German, 28 of 29 sightings went to the right group. The one miss, <q>Brauenfelder</q> for <i>brauner Falter</i>, a brown butterfly, came back with low confidence. The live test above is harder, because nobody counts from a script. When an observer corrects themselves mid-sentence, the resolver can still count the same animal twice.</p>
+    <p>With the observer's consent, we keep recordings and transcripts so that every change to the pipeline can be rerun on real audio before it ships.</p>
+    <p>Next come more speakers, outdoors, in German and Dutch, and a set of recordings with known answers to score against. In the count, low-confidence names will ask the observer to confirm.</p>
+  </div>
+  <ol class="log">
+    <li><time datetime="2026-12-02">2 Dec 2026</time><span>First test in the app, 28 recordings. Resolver v3: every list of candidate names ends with a broad one, such as the order. Whisper's hint chosen from 25 test recordings.</span></li>
+    <li><time datetime="2026-11-30">30 Nov 2026</time><span>Listening and recording built, behind a test flag.</span></li>
+    <li><time datetime="2026-11-29">29 Nov 2026</time><span>Design settled. GBIF and the Catalogue of Life decide names. The language model only proposes them, and confidence comes from how the animal was named.</span></li>
+  </ol>
+</section>
+
+<section class="chapter">
+  <div class="prose">
+    <span class="eyebrow">So far</span>
+    <h2>Where things stand</h2>
+  </div>
+  <div class="stats" style="border-top:var(--rule);margin-top:24px">
+    <div><span class="big-number">175</span><p>counts finished at 31 spots since March 2026</p></div>
+    <div><span class="big-number">126</span><p>habitat photos from 18 spots, 17 of them labelled by hand</p></div>
+    <div><span class="big-number">28</span><p>voice recordings from the first test in the app</p></div>
+  </div>
+  <div class="prose">
+    <p>The two live experiments meet in the same place. A count with names, not just groups, is a better record of the animals. A photo read the same way every time is a record of the patch. Put them side by side over a season and we can start asking whether the patch explains the count.</p>
+    <p><a class="btn" href="https://app.spaia.earth">Open the SPAIA app</a></p>
+  </div>
+
+  <div class="prose">
+    <details>
+      <summary>Method</summary>
+      <div>
+        <p class="small">Counts: insects per minute of each count's set duration, shown per five minutes. Weather comes from the nearest DWD station via Bright Sky, matched to the start of the count. The Kraft Pit and flower bed figures cover 33 completed counts. Two abandoned counts with no sightings are left out.</p>
+        <p class="small">Habitat: 13 features in six groups (vegetation, flowers, nesting, surface, water), each with a written definition and a revision number. Presence is compared only where both the model and the reviewer said present or absent. Unknown and not assessable are counted apart, since neither is wrong. A label made under an older revision of a feature's definition is left out of the score.</p>
+        <p class="small">Voice: Silero VAD in the browser, Smart Turn and Whisper large v3 turbo on Cloudflare Workers AI, DeepSeek 4.1 Flash for proposals, GBIF's species match against Catalogue of Life XR for names.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Caveats</summary>
+      <div>
+        <p class="small">Experiment 01 is two spots, two observers and five weeks at the end of the season.</p>
+        <p class="small">Experiment 02's labels come from one reviewer on 17 photos, and the rubric hasn't been reviewed by an ecologist yet. All the photos are handheld.</p>
+        <p class="small">Experiment 03 has a scripted test set and one day of live use, so the results so far say what kinds of error happen, not how often.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Data and privacy</summary>
+      <div>
+        <p class="small">Observers aren't named here. The photos show only ground and plants, and we checked each one before publishing it. The transcripts quoted are from our own test recordings. Audio is never published.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Playstate UG</span>
+  <nav><a href="https://app.spaia.earth">app.spaia.earth</a><a href="https://spaia.earth">spaia.earth</a><a href="/impressum">Impressum</a></nav>
+</footer>
+
+</div>
+</body>
+</html>

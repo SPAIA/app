@@ -134,6 +134,8 @@ export async function syncSessionSnapshot(
 
 	const insectTypes = await getInsectTypes(db);
 	const insectTypeByName = new Map(insectTypes.map((i) => [i.name, i]));
+	// Keyed by group and number, so a repeated entry can't insert the same kind twice.
+	const kindOf = new Map((snapshot.kinds ?? []).map((k) => [`${k.insectName}\u0000${k.kind}`, k]));
 
 	const previousCompletedAt = existing?.completed_at ?? null;
 	const isFirstCompletion = previousCompletedAt === null && snapshot.status === 'complete';
@@ -213,16 +215,23 @@ export async function syncSessionSnapshot(
 			),
 		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(snapshot.id),
 		...snapshot.sightings.map((tap) => {
-			// A button press records its group's taxon; a spoken sighting, the one the resolver named.
+			// A button press records its group's taxon; a spoken sighting, the one the resolver named;
+			// either, once sorted into a kind whose name the observer settled, that kind's (or the group's, if unknown).
 			const group = insectTypeByName.get(tap.insectName);
-			const taxon = tap.voice
-				? { key: tap.voice.taxonKey, name: tap.voice.taxonName, rank: tap.voice.taxonRank }
-				: { key: group?.taxon_key ?? null, name: group?.taxon_name ?? null, rank: group?.taxon_rank ?? null };
+			const groupTaxon = { key: group?.taxon_key ?? null, name: group?.taxon_name ?? null, rank: group?.taxon_rank ?? null };
+			const kind = tap.kind ? kindOf.get(`${tap.insectName}\u0000${tap.kind}`) : undefined;
+			const taxon = kind?.checked
+				? kind.taxonKey
+					? { key: kind.taxonKey, name: kind.taxonName, rank: kind.taxonRank }
+					: groupTaxon
+				: tap.voice
+					? { key: tap.voice.taxonKey, name: tap.voice.taxonName, rank: tap.voice.taxonRank }
+					: groupTaxon;
 			return db
 				.prepare(
 					`INSERT INTO sightings (session_id, insect_type_id, insect_name, count, tapped_at, tap_id,
-					 source, taxon_key, taxon_name, taxon_rank, checklist_key, utterance_id, voice_sighting, vague)
-					 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+					 source, taxon_key, taxon_name, taxon_rank, checklist_key, utterance_id, voice_sighting, vague, kind)
+					 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 				)
 				.bind(
 					snapshot.id,
@@ -237,7 +246,8 @@ export async function syncSessionSnapshot(
 					taxon.key ? COL_XR_CHECKLIST : null,
 					tap.voice?.utteranceId ?? null,
 					tap.voice?.sighting ?? null,
-					tap.voice?.vague ? 1 : 0
+					tap.voice?.vague ? 1 : 0,
+					kind ? tap.kind : null
 				);
 		}),
 		db.prepare('DELETE FROM session_creatures WHERE session_id = ?').bind(snapshot.id),
@@ -246,11 +256,25 @@ export async function syncSessionSnapshot(
 				.prepare('INSERT INTO session_creatures (session_id, creature, label) VALUES (?, ?, ?)')
 				.bind(snapshot.id, c.creature, c.label)
 		),
-		db.prepare('DELETE FROM session_group_kinds WHERE session_id = ?').bind(snapshot.id),
-		...(snapshot.kinds ?? []).map((k) =>
+		db.prepare('DELETE FROM session_kinds WHERE session_id = ?').bind(snapshot.id),
+		...[...kindOf.values()].map((k) =>
 			db
-				.prepare('INSERT INTO session_group_kinds (session_id, insect_type_id, insect_name, kinds) VALUES (?, ?, ?, ?)')
-				.bind(snapshot.id, insectTypeByName.get(k.insectName)?.id ?? null, k.insectName, k.kinds)
+				.prepare(
+					`INSERT INTO session_kinds (session_id, insect_type_id, insect_name, kind, taxon_key, taxon_name, taxon_rank,
+					 checklist_key, checked, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+				)
+				.bind(
+					snapshot.id,
+					insectTypeByName.get(k.insectName)?.id ?? null,
+					k.insectName,
+					k.kind,
+					k.taxonKey,
+					k.taxonName,
+					k.taxonRank,
+					k.taxonKey ? COL_XR_CHECKLIST : null,
+					k.checked ? 1 : 0,
+					k.description
+				)
 		)
 	];
 
@@ -447,7 +471,7 @@ export async function deleteSession(db: D1Database, sessionId: string, spotId: n
 	const statements: D1PreparedStatement[] = [
 		db.prepare('DELETE FROM sightings WHERE session_id = ?').bind(sessionId),
 		db.prepare('DELETE FROM session_creatures WHERE session_id = ?').bind(sessionId),
-		db.prepare('DELETE FROM session_group_kinds WHERE session_id = ?').bind(sessionId),
+		db.prepare('DELETE FROM session_kinds WHERE session_id = ?').bind(sessionId),
 		db.prepare("DELETE FROM media WHERE entity_type = 'session' AND entity_id = ?").bind(sessionId),
 		db.prepare('DELETE FROM voice_utterances WHERE session_id = ?').bind(sessionId),
 		db.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId)

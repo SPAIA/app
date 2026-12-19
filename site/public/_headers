@@ -1,0 +1,4 @@
+/spaia-app/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/spaia-app/img/*
+  Cache-Control: public, max-age=86400

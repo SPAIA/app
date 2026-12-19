@@ -6,8 +6,9 @@
 	import type { WeatherOption, WindOption } from '$lib/stores/session';
 	import InsectCard from './InsectCard.svelte';
 	import type { HabitatFeatureCategory, InsectType, SpotSessionComparison, SpotVisionResult, WeatherObservation } from '$lib/types';
-	import { completeSessionSync, persistLocal } from '$lib/session/sync';
-	import { confirmKinds, kindsFor, maxKinds, setKinds } from '$lib/session/kinds';
+	import { completeSessionSync } from '$lib/session/sync';
+	import { kindsIn, needsCheck, sortIntoKinds } from '$lib/session/kinds';
+	import KindsEditor from '$lib/components/KindsEditor.svelte';
 	import MoodFaces from '$lib/components/MoodFaces.svelte';
 	import ChipListEditor from '$lib/components/ChipListEditor.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -18,6 +19,7 @@
 	import { Card, CardHeader, CardTitle, CardAction, CardContent } from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
+	import CaretRightIcon from 'phosphor-svelte/lib/CaretRight';
 
 	// The post-count screen: the count itself is the reward and sits at the
 	// top, followed by everything optional — the spot's photo read, weather,
@@ -36,11 +38,15 @@
 		.filter(Boolean) as (InsectType & { count: number })[];
 
 	// Different kinds within each group (two kinds of fly, three beetles): the richness the totals hide.
-	$: kindsFound = tappedTypes.reduce((n, t) => n + kindsFor($sessionStore, t.name, insectTypes), 0);
+	// Shown as sorted so far — stored once the observer changes something, or saves.
+	$: sorted = sortIntoKinds($sessionStore, insectTypes);
+	$: kindsFound = sorted.kinds.length;
 
-	function changeKinds(group: string, n: number) {
-		sessionStore.update((s) => setKinds(s, group, n));
-		persistLocal();
+	let kindsOpen = false;
+	let kindsGroup: string | null = null;
+	function openKinds(group: string) {
+		kindsGroup = group;
+		kindsOpen = true;
 	}
 
 	let comparison: SpotSessionComparison | null = null;
@@ -263,7 +269,7 @@
 		];
 
 		sessionStore.update((s) => ({
-			...confirmKinds(s, insectTypes),
+			...sortIntoKinds(s, insectTypes),
 			condition: condition.trim() || null,
 			notes: notes.trim(),
 			windObserved: selectedWind,
@@ -404,41 +410,29 @@
 				<p class="text-xs text-muted-foreground">{$_('cards.kinds.help')}</p>
 				<ul class="flex flex-col divide-y divide-border">
 					{#each tappedTypes as insect (insect.name)}
-						{@const kinds = kindsFor($sessionStore, insect.name, insectTypes)}
-						{@const group = $_(`insect.${insect.name}`)}
-						<li class="flex items-center gap-3 py-2">
-							<div class="min-w-0 flex-1">
-								<InsectCard name={insect.name} count={insect.count} />
-							</div>
-							<div class="flex shrink-0 items-center gap-1">
-								<Button
-									variant="outline"
-									size="icon-sm"
-									aria-label={$_('cards.kinds.fewer', { values: { group } })}
-									disabled={kinds <= 1}
-									onclick={() => changeKinds(insect.name, kinds - 1)}
-								>
-									−
-								</Button>
-								<span class="min-w-16 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">
-									{$_('cards.kinds.value', { values: { n: kinds } })}
+						{@const kinds = kindsIn(sorted, insect.name)}
+						{@const check = kinds.some((k) => needsCheck(sorted, k))}
+						<li>
+							<button type="button" class="flex w-full items-center gap-3 py-2.5 text-left" onclick={() => openKinds(insect.name)}>
+								<div class="min-w-0 flex-1">
+									<InsectCard name={insect.name} count={insect.count} />
+								</div>
+								<span class="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+									{#if check}
+										<span class="font-medium text-amber-700 dark:text-amber-400">{$_('observe.voice.check')}</span>
+									{/if}
+									<span class="tabular-nums">{$_('cards.kinds.value', { values: { n: kinds.length } })}</span>
+									<CaretRightIcon class="size-4" />
 								</span>
-								<Button
-									variant="outline"
-									size="icon-sm"
-									aria-label={$_('cards.kinds.more', { values: { group } })}
-									disabled={kinds >= maxKinds($sessionStore.taps, insect.name)}
-									onclick={() => changeKinds(insect.name, kinds + 1)}
-								>
-									+
-								</Button>
-							</div>
+							</button>
 						</li>
 					{/each}
 				</ul>
 			</CardContent>
 		{/if}
 	</Card>
+
+	<KindsEditor bind:open={kindsOpen} group={kindsGroup} {insectTypes} />
 
 	{#if $sessionStore.locality && $sessionStore.totalCount > 0}
 		<p class="rounded-lg bg-accent px-3 py-2.5 text-sm text-accent-foreground">

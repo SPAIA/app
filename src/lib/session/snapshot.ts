@@ -32,6 +32,8 @@ export const SessionSnapshotSchema = z.object({
 			id: z.string(),
 			insectName: z.string(),
 			tappedAt: z.string(),
+			/** Which of its group's kinds it was sorted into (see kinds below). */
+			kind: z.number().int().min(1).max(1000).optional(),
 			/** Present on sightings from voice; absent on button taps, which take their group's taxon. */
 			voice: z
 				.object({
@@ -51,10 +53,26 @@ export const SessionSnapshotSchema = z.object({
 			label: z.string().nullable()
 		})
 	),
-	/** How many different kinds of each group were seen, for the groups the observer was asked about. */
+	/**
+	 * The kinds each group's animals were sorted into after the count, numbered
+	 * from 1 within the group (sightings[].kind). Absent before the count ends.
+	 * An older client sent per-group totals here instead; those are dropped.
+	 */
 	kinds: z
-		.array(z.object({ insectName: z.string(), kinds: z.number().int().min(1).max(1000) }))
-		.optional(),
+		.array(
+			z.object({
+				insectName: z.string(),
+				kind: z.number().int().min(1).max(1000),
+				taxonKey: z.string().nullable(),
+				taxonName: z.string().nullable(),
+				taxonRank: z.string().nullable(),
+				/** The observer confirmed or chose the name; otherwise it's the one said aloud, if any. */
+				checked: z.boolean(),
+				description: z.string().max(500).nullable()
+			})
+		)
+		.optional()
+		.catch(undefined),
 	status: z.enum(['in_progress', 'complete']),
 	/** Present only when the observer consented to share their mood data anonymously. */
 	moodBefore: z.number().int().min(1).max(5).nullish(),
@@ -68,6 +86,16 @@ export type SessionSnapshot = z.infer<typeof SessionSnapshotSchema>;
 /** Builds the persisted/synced snapshot from the full UI session state. Returns null before a session has started. */
 export function toSnapshot(s: SessionState): SessionSnapshot | null {
 	if (!s.sessionId || !s.writeToken) return null;
+	// Kinds are numbered within their group, in order; only those still holding animals of that group.
+	const kinds = s.kinds.filter((k) => s.taps.some((t) => t.kind === k.id && t.name === k.group));
+	const groupOf = new Map(kinds.map((k) => [k.id, k.group]));
+	const kindNo = new Map<string, number>();
+	const perGroup = new Map<string, number>();
+	for (const k of kinds) {
+		const n = (perGroup.get(k.group) ?? 0) + 1;
+		perGroup.set(k.group, n);
+		kindNo.set(k.id, n);
+	}
 	return {
 		id: s.sessionId,
 		writeToken: s.writeToken,
@@ -89,6 +117,7 @@ export function toSnapshot(s: SessionState): SessionSnapshot | null {
 			id: t.id,
 			insectName: t.name,
 			tappedAt: t.tappedAt,
+			...(t.kind && groupOf.get(t.kind) === t.name ? { kind: kindNo.get(t.kind) } : {}),
 			...(t.voice
 				? {
 						voice: {
@@ -102,13 +131,19 @@ export function toSnapshot(s: SessionState): SessionSnapshot | null {
 					}
 				: {})
 		})),
+		kinds: kinds.map((k) => ({
+			insectName: k.group,
+			kind: kindNo.get(k.id)!,
+			taxonKey: k.taxon?.key ?? null,
+			taxonName: k.taxon?.name ?? null,
+			taxonRank: k.taxon?.rank ?? null,
+			checked: k.checked,
+			description: k.description
+		})),
 		// SessionState keeps `creature` as a plain string (it's built from a fixed
 		// set of UI options, see CardsStep's creatureOptions) — narrow here at the
 		// one point that needs the literal union, rather than tightening the
 		// whole store's type for a UI-only concern.
-		kinds: Object.entries(s.kinds)
-			.filter(([name]) => s.counts[name] > 0)
-			.map(([insectName, kinds]) => ({ insectName, kinds })),
 		creatures: s.otherCreatures as SessionSnapshot['creatures'],
 		status: s.status,
 		moodBefore: s.moodShareConsent ? s.moodBefore : null,

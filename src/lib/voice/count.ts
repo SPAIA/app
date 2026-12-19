@@ -98,6 +98,7 @@ export function addVoiceSightings(
 			voice: {
 				utteranceId: rec.utteranceId,
 				sighting: i,
+				said: s.said,
 				taxon: s.taxon && {
 					key: s.taxon.key,
 					name: s.taxon.name,

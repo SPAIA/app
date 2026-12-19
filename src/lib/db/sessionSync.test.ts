@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestDb, type TestD1Database } from './testDb';
 import { syncSessionSnapshot, claimSessionsByIds, completeExpiredSessions, SessionWriteForbiddenError } from '$lib/server/db/sessions';
 import { getProfile } from '$lib/server/db/profiles';
-import type { SessionSnapshot } from '$lib/session/snapshot';
+import { SessionSnapshotSchema, type SessionSnapshot } from '$lib/session/snapshot';
 import { COL_XR_CHECKLIST } from '$lib/voice/resolve';
 
 const TOKEN = 'test-write-token-0000000000000000';
@@ -83,12 +83,64 @@ describe('syncSessionSnapshot', () => {
 		]);
 	});
 
-	it('stores how many kinds of each group were seen, replacing them on every sync', async () => {
-		const flies = [tap('bee', '2026-01-01T10:00:00.000Z'), tap('bee', '2026-01-01T10:00:01.000Z')];
-		await syncSessionSnapshot(db, makeSnapshot({ revision: 1, sightings: flies, kinds: [{ insectName: 'bee', kinds: 1 }] }), null);
-		await syncSessionSnapshot(db, makeSnapshot({ revision: 2, sightings: flies, kinds: [{ insectName: 'bee', kinds: 2 }] }), null);
-		const rows = db.raw.prepare('SELECT insect_type_id, insect_name, kinds FROM session_group_kinds WHERE session_id = ?').all('sess-1');
-		expect(rows).toEqual([{ insect_type_id: 1, insect_name: 'bee', kinds: 2 }]);
+	it('stores the kinds animals were sorted into, giving a kind’s settled name to its animals', async () => {
+		db.raw.prepare("UPDATE insect_types SET taxon_key = '625GP', taxon_name = 'Apoidea', taxon_rank = 'superfamily' WHERE name = 'bee'").run();
+		const at = (s: number) => `2026-01-01T10:00:0${s}.000Z`;
+		const said = (sighting: number, taxonKey: string, taxonName: string) => ({
+			utteranceId: 'utt-1',
+			sighting,
+			taxonKey,
+			taxonName,
+			taxonRank: 'genus',
+			vague: false
+		});
+		const kind = (n: number, extra: Partial<NonNullable<SessionSnapshot['kinds']>[number]> = {}) => ({
+			insectName: 'bee',
+			kind: n,
+			taxonKey: null,
+			taxonName: null,
+			taxonRank: null,
+			checked: false,
+			description: null,
+			...extra
+		});
+		const sightings = [
+			{ ...tap('bee', at(0)), kind: 1 },
+			{ ...tap('bee', at(1)), kind: 1, voice: said(0, 'MFWK', 'Bombus') },
+			{ ...tap('bee', at(2)), kind: 2, voice: said(1, 'OSM', 'Osmia') },
+			{ ...tap('bee', at(3)), kind: 3, voice: said(2, 'AND', 'Andrena') },
+			tap('bee', at(4))
+		];
+		const kinds = [
+			kind(1, { taxonKey: 'BPAS', taxonName: 'Bombus pascuorum', taxonRank: 'species', checked: true, description: 'brown bumblebee' }),
+			kind(2, { taxonKey: 'OSM', taxonName: 'Osmia', taxonRank: 'genus' }),
+			kind(3, { checked: true })
+		];
+		await syncSessionSnapshot(db, makeSnapshot({ revision: 1, sightings, kinds: [...kinds, kind(4)] }), null);
+		await syncSessionSnapshot(db, makeSnapshot({ revision: 2, sightings, kinds }), null);
+
+		// A settled name goes to every animal of the kind (none known: the group's); an unsettled one leaves each its own.
+		expect(db.raw.prepare('SELECT kind, taxon_key FROM sightings WHERE session_id = ? ORDER BY tapped_at').all('sess-1')).toEqual([
+			{ kind: 1, taxon_key: 'BPAS' },
+			{ kind: 1, taxon_key: 'BPAS' },
+			{ kind: 2, taxon_key: 'OSM' },
+			{ kind: 3, taxon_key: '625GP' },
+			{ kind: null, taxon_key: '625GP' }
+		]);
+		expect(
+			db.raw
+				.prepare('SELECT insect_type_id, kind, taxon_name, checklist_key, checked, description FROM session_kinds WHERE session_id = ? ORDER BY kind')
+				.all('sess-1')
+		).toEqual([
+			{ insect_type_id: 1, kind: 1, taxon_name: 'Bombus pascuorum', checklist_key: COL_XR_CHECKLIST, checked: 1, description: 'brown bumblebee' },
+			{ insect_type_id: 1, kind: 2, taxon_name: 'Osmia', checklist_key: COL_XR_CHECKLIST, checked: 0, description: null },
+			{ insect_type_id: 1, kind: 3, taxon_name: null, checklist_key: null, checked: 1, description: null }
+		]);
+	});
+
+	it('drops the per-group kind totals an older client sent', () => {
+		const old = { ...makeSnapshot({ sightings: [tap('bee', '2026-01-01T10:00:00.000Z')] }), kinds: [{ insectName: 'bee', kinds: 2 }] };
+		expect(SessionSnapshotSchema.parse(old).kinds).toBeUndefined();
 	});
 
 	it('replacing sighting counts: syncing A then B leaves the database matching B', async () => {

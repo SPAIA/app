@@ -102,14 +102,16 @@ export async function getAllSightingsForExport(db: D1Database): Promise<Record<s
 	return result.results;
 }
 
-/** How many kinds of each group every count saw (see migrations/0048), with the count's spot and individuals. */
-export async function getAllGroupKindsForExport(db: D1Database): Promise<Record<string, unknown>[]> {
+/** Every kind each count told apart (see migrations/0049): its name, whether the observer settled it, and how many were seen. */
+export async function getAllKindsForExport(db: D1Database): Promise<Record<string, unknown>[]> {
 	const result = await db
 		.prepare(
-			`SELECT k.session_id, s.spot_id, s.started_at, k.insect_name, k.kinds,
-			        (SELECT COUNT(*) FROM sightings x WHERE x.session_id = k.session_id AND x.insect_name = k.insect_name) AS individuals
-			 FROM session_group_kinds k JOIN sessions s ON s.id = k.session_id
-			 ORDER BY s.started_at ASC, k.insect_name ASC`
+			`SELECT k.session_id, s.spot_id, s.started_at, k.insect_name, k.kind,
+			        k.taxon_name, k.taxon_rank, k.taxon_key, k.checked AS name_checked, k.description,
+			        (SELECT COUNT(*) FROM sightings x
+			         WHERE x.session_id = k.session_id AND x.insect_name = k.insect_name AND x.kind = k.kind) AS individuals
+			 FROM session_kinds k JOIN sessions s ON s.id = k.session_id
+			 ORDER BY s.started_at ASC, k.insect_name ASC, k.kind ASC`
 		)
 		.all<Record<string, unknown>>();
 	return result.results;

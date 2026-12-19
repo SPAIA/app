@@ -8,6 +8,15 @@ export type SessionStep = 'moodBefore' | 'setup' | 'observe' | 'thankyou' | 'car
 /** DeepSeek Vision runs in the background right after the spot photo is taken — see SetupStep. */
 export type VisionStatus = 'none' | 'pending' | 'done' | 'error';
 
+/** A taxon as the count keeps it: a Catalogue of Life XR usage (see $lib/voice/resolve). */
+export interface TapTaxon {
+	key: string;
+	name: string;
+	rank: string;
+	/** Names of the taxa it belongs to, to tell kinds apart (see $lib/session/kinds). */
+	lineage?: string[];
+}
+
 /** One animal counted: a button press, or one animal from something said aloud ($lib/voice/count). */
 export interface Tap {
 	/** Stable client-generated id (crypto.randomUUID()) — identity for reconciliation, not array position. */
@@ -20,20 +29,31 @@ export interface Tap {
 		utteranceId: string;
 		/** Which of the recording's suggestions this came from; one suggestion can be several taps. */
 		sighting: number;
+		/** The words it was named from, e.g. "two hoverflies". */
+		said?: string;
 		/** The taxon the resolver named, or the group's own after a correction; null when it named none. */
-		taxon: {
-			key: string;
-			name: string;
-			rank: string;
-			/** Names of the taxa it belongs to, to tell kinds apart (see $lib/session/kinds). */
-			lineage?: string[];
-		} | null;
+		taxon: TapTaxon | null;
 		/** Stands for an uncounted amount ("a lot of ants"). */
 		vague: boolean;
 		confidence: 'high' | 'medium' | 'low' | null;
 		/** The observer has kept or corrected it. Local only: the server compares sightings with the recording's resolution. */
 		checked?: boolean;
 	};
+	/** The Kind it was sorted into after the count; unset until then (see $lib/session/kinds). */
+	kind?: string;
+}
+
+/** One kind of animal within a group: a hoverfly and a fruit fly are two kinds of fly. See $lib/session/kinds. */
+export interface Kind {
+	id: string;
+	/** The count group, e.g. 'Flies'. */
+	group: string;
+	/** Its name: the observer's once checked, otherwise the narrowest one said aloud; null when unnamed. */
+	taxon: TapTaxon | null;
+	/** The observer confirmed or chose the name (or said they don't know it). */
+	checked: boolean;
+	/** What the observer typed to name it, e.g. "small black fly, red eyes". */
+	description: string | null;
 }
 
 export interface SessionState {
@@ -85,8 +105,8 @@ export interface SessionState {
 	counts: Record<string, number>;
 	/** Authoritative record: one entry per button press, with its own timestamp. */
 	taps: Tap[];
-	/** How many different kinds of each group the observer says they saw; see $lib/session/kinds. */
-	kinds: Record<string, number>;
+	/** The kinds the count's animals were sorted into after the count; see $lib/session/kinds. */
+	kinds: Kind[];
 	totalCount: number;
 	step: SessionStep;
 	/** Whether the latest local state has reached the server. Drives sync-status UI in ObserveStep/SummaryStep. */
@@ -132,7 +152,7 @@ const initialState: SessionState = {
 	clockOffsetMs: 0,
 	counts: {},
 	taps: [],
-	kinds: {},
+	kinds: [],
 	totalCount: 0,
 	step: 'setup',
 	syncStatus: 'idle',

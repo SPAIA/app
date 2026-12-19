@@ -1,0 +1,2 @@
+# Only reached on workers.dev previews: on playstateprojects.com the route covers just /spaia-app*
+/ /spaia-app/ 302

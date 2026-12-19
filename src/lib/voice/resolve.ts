@@ -314,15 +314,15 @@ export type Llm = (system: string, user: string) => Promise<string | null>;
 
 const ATTEMPTS = 2;
 
-export async function resolveUtterance(params: {
-	transcript: string;
-	previous?: { transcript: string; secondsBefore: number } | null;
-	llm: Llm;
-	fetch: typeof fetch;
-}): Promise<Resolution> {
+/** Step 1 on its own: what the words report, as proposals. Throws when the model's answer can't be read. */
+async function propose(
+	transcript: string,
+	previous: { transcript: string; secondsBefore: number } | null | undefined,
+	llm: Llm
+): Promise<Proposals> {
 	let proposals: Proposals | string = 'No answer.';
 	for (let attempt = 1; attempt <= ATTEMPTS && typeof proposals === 'string'; attempt++) {
-		const text = await params.llm(buildProposalPrompt(), proposalMessage(params.transcript, params.previous));
+		const text = await llm(buildProposalPrompt(), proposalMessage(transcript, previous));
 		if (!text) continue;
 		try {
 			proposals = parseProposals(JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')));
@@ -331,6 +331,16 @@ export async function resolveUtterance(params: {
 		}
 	}
 	if (typeof proposals === 'string') throw new Error(`Couldn't read the sightings: ${proposals}`);
+	return proposals;
+}
+
+export async function resolveUtterance(params: {
+	transcript: string;
+	previous?: { transcript: string; secondsBefore: number } | null;
+	llm: Llm;
+	fetch: typeof fetch;
+}): Promise<Resolution> {
+	const proposals = await propose(params.transcript, params.previous, params.llm);
 
 	const sightings: ResolvedSighting[] = [];
 	for (const p of proposals.sightings) {
@@ -374,4 +384,30 @@ export function replacedSightings(
 		}
 	}
 	return out;
+}
+
+/** One name an observer can pick for an animal they typed a name or description of. */
+export interface NameOption {
+	taxon: Taxon;
+	group: InsectGroup;
+}
+
+/** The most names offered for one typed name or description. */
+export const MAX_NAME_OPTIONS = 4;
+
+/**
+ * The names a typed name or description could be ("hoverfly" → Syrphidae,
+ * Diptera), most specific first, each with the count group it belongs to.
+ * Read the same way as speech, so common names in any of the app's
+ * languages, misspellings and descriptions all work. Empty when nothing matched.
+ */
+export async function nameOptions(params: { text: string; llm: Llm; fetch: typeof fetch }): Promise<NameOption[]> {
+	const proposals = await propose(params.text, null, params.llm);
+	const tried = proposals.sightings.flatMap((p) => p.names.map((name) => ({ name, stage: p.stage })));
+	const matched = await Promise.all(tried.map((t) => matchName(params.fetch, t.name).catch(() => null)));
+	const out: NameOption[] = [];
+	matched.forEach((taxon, i) => {
+		if (taxon && !out.some((o) => o.taxon.key === taxon.key)) out.push({ taxon, group: groupFor(taxon, tried[i].stage) });
+	});
+	return out.slice(0, MAX_NAME_OPTIONS);
 }
