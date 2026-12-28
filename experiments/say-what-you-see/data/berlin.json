@@ -1,0 +1,2040 @@
+{
+	"place": {
+		"name": "Berlin",
+		"lat": 52.52,
+		"lng": 13.4,
+		"radiusKm": 25
+	},
+	"built": "2026-12-28",
+	"source": "iNaturalist research-grade observations",
+	"hints": {
+		"en": {
+			"text": "Insects seen: a bee, a bumblebee, a hoverfly, a fly, two ants, a beetle, a ladybird, a butterfly, a moth, a wasp, a bug, a grasshopper, a dragonfly. Western Honey Bee, Apis mellifera, Marmalade Hover Fly, Episyrphus balteatus, Asian Lady Beetle, Harmonia axyridis, European Peacock Butterfly, Aglais io, European Firebug, Pyrrhocoris apterus, Jet Ant, Lasius fuliginosus, European Hornet, Vespa crabro, Black-tailed Skimmer, Orthetrum cancellatum, Southern Oak Bush-cricket, Meconema meridionale, European Mantis, Mantis religiosa, Common Carder Bumble Bee, Bombus pascuorum, Yellow-haired Sun Fly, Myathropa florea.",
+			"species": [
+				"Apis mellifera",
+				"Episyrphus balteatus",
+				"Harmonia axyridis",
+				"Aglais io",
+				"Pyrrhocoris apterus",
+				"Lasius fuliginosus",
+				"Vespa crabro",
+				"Orthetrum cancellatum",
+				"Meconema meridionale",
+				"Mantis religiosa",
+				"Bombus pascuorum",
+				"Myathropa florea"
+			],
+			"tokens": 203
+		},
+		"de": {
+			"text": "Gesehene Insekten: eine Biene, eine Hummel, eine Schwebfliege, eine Fliege, zwei Ameisen, ein Käfer, ein Marienkäfer, ein Schmetterling, eine Wespe, eine Wanze, eine Heuschrecke, eine Libelle. Westliche Honigbiene, Apis mellifera, Hainschwebfliege, Episyrphus balteatus, Asiatischer Marienkäfer, Harmonia axyridis, Tagpfauenauge, Aglais io, Gemeine Feuerwanze, Pyrrhocoris apterus, Glänzendschwarze Holzameise, Lasius fuliginosus, Hornisse, Vespa crabro, Großer Blaupfeil, Orthetrum cancellatum, Südliche Eichenschrecke, Meconema meridionale, Europäische Gottesanbeterin, Mantis religiosa.",
+			"species": [
+				"Apis mellifera",
+				"Episyrphus balteatus",
+				"Harmonia axyridis",
+				"Aglais io",
+				"Pyrrhocoris apterus",
+				"Lasius fuliginosus",
+				"Vespa crabro",
+				"Orthetrum cancellatum",
+				"Meconema meridionale",
+				"Mantis religiosa"
+			],
+			"tokens": 211
+		},
+		"nl": {
+			"text": "Insecten gezien: een bij, een hommel, een zweefvlieg, een vlieg, twee mieren, een kever, een lieveheersbeestje, een vlinder, een wesp, een wants, een sprinkhaan, een libel. Europese honingbij, Apis mellifera, Snorzweefvlieg, Episyrphus balteatus, Aziatisch lieveheersbeestje, Harmonia axyridis, Dagpauwoog, Aglais io, Vuurwants, Pyrrhocoris apterus, Glanzende houtmier, Lasius fuliginosus, Europese hoornaar, Vespa crabro, Gewone oeverlibel, Orthetrum cancellatum, Zuidelijke boomsprinkhaan, Meconema meridionale, Europese Bidsprinkhaan, Mantis religiosa.",
+			"species": [
+				"Apis mellifera",
+				"Episyrphus balteatus",
+				"Harmonia axyridis",
+				"Aglais io",
+				"Pyrrhocoris apterus",
+				"Lasius fuliginosus",
+				"Vespa crabro",
+				"Orthetrum cancellatum",
+				"Meconema meridionale",
+				"Mantis religiosa"
+			],
+			"tokens": 211
+		}
+	},
+	"species": [
+		{
+			"name": "Apis mellifera",
+			"group": "Bees",
+			"records": 1774,
+			"common": {
+				"en": "Western Honey Bee",
+				"de": "Westliche Honigbiene",
+				"nl": "Europese honingbij"
+			}
+		},
+		{
+			"name": "Bombus pascuorum",
+			"group": "Bees",
+			"records": 910,
+			"common": {
+				"en": "Common Carder Bumble Bee",
+				"de": "Ackerhummel",
+				"nl": "Akkerhommel"
+			}
+		},
+		{
+			"name": "Bombus lapidarius",
+			"group": "Bees",
+			"records": 337,
+			"common": {
+				"en": "Red-tailed Bumble Bee",
+				"de": "Steinhummel",
+				"nl": "Steenhommel"
+			}
+		},
+		{
+			"name": "Osmia cornuta",
+			"group": "Bees",
+			"records": 315,
+			"common": {
+				"en": "European Orchard Bee",
+				"de": "Gehörnte Mauerbiene",
+				"nl": "Gehoornde metselbij"
+			}
+		},
+		{
+			"name": "Anthophora plumipes",
+			"group": "Bees",
+			"records": 263,
+			"common": {
+				"en": "Hairy-footed Flower Bee",
+				"de": "Gemeine Pelzbiene",
+				"nl": "Gewone sachembij"
+			}
+		},
+		{
+			"name": "Osmia bicornis",
+			"group": "Bees",
+			"records": 195,
+			"common": {
+				"en": "Red Mason Bee",
+				"de": "Rote Mauerbiene",
+				"nl": "rosse metselbij"
+			}
+		},
+		{
+			"name": "Xylocopa violacea",
+			"group": "Bees",
+			"records": 181,
+			"common": {
+				"en": "Violet Carpenter Bee",
+				"de": "Große Holzbiene",
+				"nl": "Blauwzwarte houtbij"
+			}
+		},
+		{
+			"name": "Colletes cunicularius",
+			"group": "Bees",
+			"records": 181,
+			"common": {
+				"en": "Early Cellophane Bee",
+				"de": "Frühlings-Seidenbiene",
+				"nl": "grote zijdebij"
+			}
+		},
+		{
+			"name": "Bombus vestalis",
+			"group": "Bees",
+			"records": 170,
+			"common": {
+				"en": "Vestal Cuckoo Bumble bee",
+				"de": "Keusche Kuckuckshummel",
+				"nl": "Grote koekoekshommel"
+			}
+		},
+		{
+			"name": "Dasypoda hirtipes",
+			"group": "Bees",
+			"records": 168,
+			"common": {
+				"en": "Common Pantaloon Bee",
+				"de": "Hosenbiene",
+				"nl": "pluimvoetbij"
+			}
+		},
+		{
+			"name": "Andrena fulva",
+			"group": "Bees",
+			"records": 149,
+			"common": {
+				"en": "Tawny Mining Bee",
+				"de": "Rotpelzige Sandbiene",
+				"nl": "Vosje"
+			}
+		},
+		{
+			"name": "Bombus pratorum",
+			"group": "Bees",
+			"records": 148,
+			"common": {
+				"en": "Early Bumble Bee",
+				"de": "Wiesenhummel",
+				"nl": "Weidehommel"
+			}
+		},
+		{
+			"name": "Sphecodes albilabris",
+			"group": "Bees",
+			"records": 128,
+			"common": {
+				"en": "White-lipped Blood Bee",
+				"de": "Riesen-Blutbiene",
+				"nl": "Grote bloedbij"
+			}
+		},
+		{
+			"name": "Anthidium manicatum",
+			"group": "Bees",
+			"records": 106,
+			"common": {
+				"en": "European Woolcarder Bee",
+				"de": "Große Wollbiene",
+				"nl": "grote wolbij"
+			}
+		},
+		{
+			"name": "Andrena haemorrhoa",
+			"group": "Bees",
+			"records": 97,
+			"common": {
+				"en": "Early Mining Bee",
+				"de": "Rotschopfige Sandbiene",
+				"nl": "Roodgatje"
+			}
+		},
+		{
+			"name": "Halictus scabiosae",
+			"group": "Bees",
+			"records": 96,
+			"common": {
+				"en": "Great Banded Furrow Bee",
+				"de": "Gelbbindige Furchenbiene",
+				"nl": "Breedbandgroefbij"
+			}
+		},
+		{
+			"name": "Bombus rupestris",
+			"group": "Bees",
+			"records": 84,
+			"common": {
+				"en": "Hill Cuckoo Bumble bee",
+				"de": "Felsen-Kuckuckshummel",
+				"nl": "Rode Koekoekshommel"
+			}
+		},
+		{
+			"name": "Bombus hypnorum",
+			"group": "Bees",
+			"records": 80,
+			"common": {
+				"en": "Tree Bumble Bee",
+				"de": "Baumhummel",
+				"nl": "Boomhommel"
+			}
+		},
+		{
+			"name": "Andrena vaga",
+			"group": "Bees",
+			"records": 72,
+			"common": {
+				"en": "Grey-backed Mining Bee",
+				"de": "Weidensandbiene",
+				"nl": "Grijze Zandbij"
+			}
+		},
+		{
+			"name": "Colletes hederae",
+			"group": "Bees",
+			"records": 67,
+			"common": {
+				"en": "Ivy Cellophane Bee",
+				"de": "Efeu-Seidenbiene",
+				"nl": "Klimopbij"
+			}
+		},
+		{
+			"name": "Episyrphus balteatus",
+			"group": "Flies",
+			"records": 505,
+			"common": {
+				"en": "Marmalade Hover Fly",
+				"de": "Hainschwebfliege",
+				"nl": "Snorzweefvlieg"
+			}
+		},
+		{
+			"name": "Myathropa florea",
+			"group": "Flies",
+			"records": 299,
+			"common": {
+				"en": "Yellow-haired Sun Fly",
+				"de": "Totenkopfschwebfliege",
+				"nl": "Doodskopzweefvlieg"
+			}
+		},
+		{
+			"name": "Volucella zonaria",
+			"group": "Flies",
+			"records": 230,
+			"common": {
+				"en": "Hornet Mimic Hover Fly",
+				"de": "Hornissenschwebfliege",
+				"nl": "Stadsreus"
+			}
+		},
+		{
+			"name": "Sphaerophoria scripta",
+			"group": "Flies",
+			"records": 166,
+			"common": {
+				"en": "Common Globetail",
+				"de": "Gewöhnliche Langbauchschwebfliege",
+				"nl": "Grote Langlijf"
+			}
+		},
+		{
+			"name": "Bibio marci",
+			"group": "Flies",
+			"records": 136,
+			"common": {
+				"en": "Hawthorn Fly",
+				"de": "Märzfliege",
+				"nl": "Maartse vlieg"
+			}
+		},
+		{
+			"name": "Helophilus pendulus",
+			"group": "Flies",
+			"records": 128,
+			"common": {
+				"en": "Sun Fly",
+				"de": "Gemeine Sumpfschwebfliege",
+				"nl": "Pendelzweefvlieg"
+			}
+		},
+		{
+			"name": "Sargus bipunctatus",
+			"group": "Flies",
+			"records": 122,
+			"common": {
+				"en": "Twin-Spot Centurion Fly",
+				"de": "Dungwaffenfliege",
+				"nl": "Herfstmetaalwapenvlieg"
+			}
+		},
+		{
+			"name": "Anthrax anthrax",
+			"group": "Flies",
+			"records": 116,
+			"common": {
+				"en": "Anthracite Bee-Fly",
+				"de": "Gewöhnlicher Trauerschweber",
+				"nl": "Muurrouwzwever"
+			}
+		},
+		{
+			"name": "Hemipenthes morio",
+			"group": "Flies",
+			"records": 113,
+			"common": {
+				"en": "Black Banded Bee Fly",
+				"de": "Zickzacklinien-Trauerschweber",
+				"nl": "Duinrouwzwever"
+			}
+		},
+		{
+			"name": "Clogmia albipunctata",
+			"group": "Flies",
+			"records": 106,
+			"common": {
+				"en": "Bathroom Moth Fly",
+				"de": "Weißpunktierte Schmetterlingsmücke",
+				"nl": "Witgepunte clogmia"
+			}
+		},
+		{
+			"name": "Eristalis tenax",
+			"group": "Flies",
+			"records": 104,
+			"common": {
+				"en": "Common Drone Fly",
+				"de": "Mistbiene",
+				"nl": "Blinde bij"
+			}
+		},
+		{
+			"name": "Tolmerus cingulatus",
+			"group": "Flies",
+			"records": 102,
+			"common": {
+				"en": "brown heath robberfly",
+				"de": "Burschen-Raubfliege",
+				"nl": "Ringpootroofvlieg"
+			}
+		},
+		{
+			"name": "Dioctria hyalipennis",
+			"group": "Flies",
+			"records": 101,
+			"common": {
+				"en": "Stripe-legged Robber Fly",
+				"de": "Gemeine Habichtsfliege",
+				"nl": "Gewone bladjager"
+			}
+		},
+		{
+			"name": "Syritta pipiens",
+			"group": "Flies",
+			"records": 100,
+			"common": {
+				"en": "Thick-legged Hover Fly",
+				"de": "Kleine Mistbiene",
+				"nl": "Menuetzweefvlieg"
+			}
+		},
+		{
+			"name": "Epistrophe eligans",
+			"group": "Flies",
+			"records": 91,
+			"common": {
+				"en": "Spring Epistrophe",
+				"de": "Zweiband-Wiesenschwebfliege",
+				"nl": "Enkele-bandzweefvlieg"
+			}
+		},
+		{
+			"name": "Eristalis pertinax",
+			"group": "Flies",
+			"records": 90,
+			"common": {
+				"en": "Tapered Drone Fly",
+				"de": "Gemeine Keilfleckschwebfliege",
+				"nl": "Kegelbijvlieg"
+			}
+		},
+		{
+			"name": "Tachina fera",
+			"group": "Flies",
+			"records": 88,
+			"common": {
+				"en": "Common Tachinid",
+				"de": "Igelfliege",
+				"nl": "Woeste sluipvlieg"
+			}
+		},
+		{
+			"name": "Eutolmus rufibarbis",
+			"group": "Flies",
+			"records": 86,
+			"common": {
+				"de": "Barbarossafliege",
+				"nl": "Roodbaardroofvlieg"
+			}
+		},
+		{
+			"name": "Bombylius major",
+			"group": "Flies",
+			"records": 83,
+			"common": {
+				"en": "Greater Bee Fly",
+				"de": "Großer Wollschweber",
+				"nl": "Gewone wolzwever"
+			}
+		},
+		{
+			"name": "Mikiola fagi",
+			"group": "Flies",
+			"records": 81,
+			"common": {
+				"en": "Beech Gall Midge",
+				"de": "Buchengallmücke",
+				"nl": "Beukengalmug"
+			}
+		},
+		{
+			"name": "Harmonia axyridis",
+			"group": "Beetles",
+			"records": 2809,
+			"common": {
+				"en": "Asian Lady Beetle",
+				"de": "Asiatischer Marienkäfer",
+				"nl": "Aziatisch lieveheersbeestje"
+			}
+		},
+		{
+			"name": "Coccinella septempunctata",
+			"group": "Beetles",
+			"records": 1290,
+			"common": {
+				"en": "Seven-spotted Lady Beetle",
+				"de": "Siebenpunkt-Marienkäfer",
+				"nl": "Zevenstippelig lieveheersbeestje"
+			}
+		},
+		{
+			"name": "Cteniopus sulphureus",
+			"group": "Beetles",
+			"records": 535,
+			"common": {
+				"en": "Sulphur Beetle",
+				"de": "Schwefelkäfer",
+				"nl": "Zwavelgele bloemenkever"
+			}
+		},
+		{
+			"name": "Cetonia aurata",
+			"group": "Beetles",
+			"records": 454,
+			"common": {
+				"en": "European Rose Chafer",
+				"de": "Goldglänzender Rosenkäfer",
+				"nl": "Gouden tor"
+			}
+		},
+		{
+			"name": "Oxythyrea funesta",
+			"group": "Beetles",
+			"records": 442,
+			"common": {
+				"en": "Mediterranean Spotted Chafer",
+				"de": "Trauer-Rosenkäfer",
+				"nl": "Rouwende gouden tor"
+			}
+		},
+		{
+			"name": "Propylea quatuordecimpunctata",
+			"group": "Beetles",
+			"records": 414,
+			"common": {
+				"en": "Fourteen-spotted Lady Beetle",
+				"de": "Vierzehnpunkt-Marienkäfer",
+				"nl": "Schaakbordlieveheersbeestje"
+			}
+		},
+		{
+			"name": "Adalia bipunctata",
+			"group": "Beetles",
+			"records": 393,
+			"common": {
+				"en": "Two-spotted Lady Beetle",
+				"de": "Zweipunkt-Marienkäfer",
+				"nl": "Tweestippelig lieveheersbeestje"
+			}
+		},
+		{
+			"name": "Clytra laeviuscula",
+			"group": "Beetles",
+			"records": 351,
+			"common": {
+				"en": "Willow Clytra",
+				"de": "Ameisensackkäfer",
+				"nl": "Zuidelijke mierenzakkever"
+			}
+		},
+		{
+			"name": "Psyllobora vigintiduopunctata",
+			"group": "Beetles",
+			"records": 332,
+			"common": {
+				"en": "22-spot Ladybird",
+				"de": "Zweiundzwanzigpunkt-Marienkäfer",
+				"nl": "Citroenlieveheersbeestje"
+			}
+		},
+		{
+			"name": "Calvia quatuordecimguttata",
+			"group": "Beetles",
+			"records": 301,
+			"common": {
+				"en": "Cream-spotted Ladybird",
+				"de": "Vierzehntropfiger Marienkäfer",
+				"nl": "Roomvleklieveheersbeestje"
+			}
+		},
+		{
+			"name": "Oryctes nasicornis",
+			"group": "Beetles",
+			"records": 280,
+			"common": {
+				"en": "European Rhinoceros Beetle",
+				"de": "Nashornkäfer",
+				"nl": "Neushoornkever"
+			}
+		},
+		{
+			"name": "Trypocopris vernalis",
+			"group": "Beetles",
+			"records": 279,
+			"common": {
+				"en": "Springtime Dung Beetle",
+				"de": "Frühlingsmistkäfer",
+				"nl": "voorjaarsmestkever"
+			}
+		},
+		{
+			"name": "Anoplotrupes stercorosus",
+			"group": "Beetles",
+			"records": 271,
+			"common": {
+				"en": "Woodland Dor Beetle",
+				"de": "Waldmistkäfer",
+				"nl": "Bosmestkever"
+			}
+		},
+		{
+			"name": "Agrypnus murinus",
+			"group": "Beetles",
+			"records": 257,
+			"common": {
+				"en": "Mottled dingy-brown click beetle",
+				"de": "Mausgrauer Schnellkäfer",
+				"nl": "Muisgrijze kniptor"
+			}
+		},
+		{
+			"name": "Anthrenus verbasci",
+			"group": "Beetles",
+			"records": 249,
+			"common": {
+				"en": "Varied Carpet Beetle",
+				"de": "Wollkrautblütenkäfer",
+				"nl": "Gewone Tapijtkever"
+			}
+		},
+		{
+			"name": "Cantharis rustica",
+			"group": "Beetles",
+			"records": 236,
+			"common": {
+				"en": "Rustic Sailor Beetle",
+				"de": "Soldatenkäfer",
+				"nl": "Zwart soldaatje"
+			}
+		},
+		{
+			"name": "Valgus hemipterus",
+			"group": "Beetles",
+			"records": 227,
+			"common": {
+				"en": "Bug Flower Chafer",
+				"de": "Stolperkäfer",
+				"nl": "Kortvleugelboorkever"
+			}
+		},
+		{
+			"name": "Pyrochroa coccinea",
+			"group": "Beetles",
+			"records": 215,
+			"common": {
+				"en": "Black-headed Cardinal Beetle",
+				"de": "Scharlachroter Feuerkäfer",
+				"nl": "Zwartkopvuurkever"
+			}
+		},
+		{
+			"name": "Hippodamia variegata",
+			"group": "Beetles",
+			"records": 175,
+			"common": {
+				"en": "Variegated Lady Beetle",
+				"de": "Variabler Flach-Marienkäfer",
+				"nl": "Ruigtelieveheersbeestje"
+			}
+		},
+		{
+			"name": "Dorcus parallelipipedus",
+			"group": "Beetles",
+			"records": 173,
+			"common": {
+				"en": "Lesser Stag Beetle",
+				"de": "Balkenschröter",
+				"nl": "Klein vliegend hert"
+			}
+		},
+		{
+			"name": "Aglais io",
+			"group": "Butterflies",
+			"records": 785,
+			"common": {
+				"en": "European Peacock Butterfly",
+				"de": "Tagpfauenauge",
+				"nl": "Dagpauwoog"
+			}
+		},
+		{
+			"name": "Vanessa atalanta",
+			"group": "Butterflies",
+			"records": 718,
+			"common": {
+				"en": "Red Admiral",
+				"de": "Admiral",
+				"nl": "Atalanta"
+			}
+		},
+		{
+			"name": "Lycaena phlaeas",
+			"group": "Butterflies",
+			"records": 563,
+			"common": {
+				"en": "Small Copper",
+				"de": "Kleiner Feuerfalter",
+				"nl": "Kleine vuurvlinder"
+			}
+		},
+		{
+			"name": "Polygonia c-album",
+			"group": "Butterflies",
+			"records": 500,
+			"common": {
+				"en": "European Comma",
+				"de": "C-Falter",
+				"nl": "Gehakkelde Aurelia"
+			}
+		},
+		{
+			"name": "Pieris napi",
+			"group": "Butterflies",
+			"records": 490,
+			"common": {
+				"en": "Green-veined White",
+				"de": "Grünader-Weißling",
+				"nl": "Klein geaderd witje"
+			}
+		},
+		{
+			"name": "Cydalima perspectalis",
+			"group": "Butterflies",
+			"records": 470,
+			"common": {
+				"en": "Box Tree Moth",
+				"de": "Buchsbaumzünsler",
+				"nl": "Buxusmot"
+			}
+		},
+		{
+			"name": "Pieris rapae",
+			"group": "Butterflies",
+			"records": 443,
+			"common": {
+				"en": "Small White",
+				"de": "Kleiner Kohlweißling",
+				"nl": "Klein koolwitje"
+			}
+		},
+		{
+			"name": "Noctua pronuba",
+			"group": "Butterflies",
+			"records": 426,
+			"common": {
+				"en": "Large Yellow Underwing",
+				"de": "Hausmutter",
+				"nl": "Huismoeder"
+			}
+		},
+		{
+			"name": "Polyommatus icarus",
+			"group": "Butterflies",
+			"records": 417,
+			"common": {
+				"en": "Common Blue",
+				"de": "Hauhechel-Bläuling",
+				"nl": "Icarusblauwtje"
+			}
+		},
+		{
+			"name": "Mimas tiliae",
+			"group": "Butterflies",
+			"records": 378,
+			"common": {
+				"en": "Lime Hawkmoth",
+				"de": "Lindenschwärmer",
+				"nl": "Lindepijlstaart"
+			}
+		},
+		{
+			"name": "Gonepteryx rhamni",
+			"group": "Butterflies",
+			"records": 336,
+			"common": {
+				"en": "Common Brimstone",
+				"de": "Zitronenfalter",
+				"nl": "Citroenvlinder"
+			}
+		},
+		{
+			"name": "Coenonympha pamphilus",
+			"group": "Butterflies",
+			"records": 322,
+			"common": {
+				"en": "Small Heath",
+				"de": "Kleines Wiesenvögelchen",
+				"nl": "Hooibeestje"
+			}
+		},
+		{
+			"name": "Celastrina argiolus",
+			"group": "Butterflies",
+			"records": 308,
+			"common": {
+				"en": "Holly Blue",
+				"de": "Faulbaumbläuling",
+				"nl": "boomblauwtje"
+			}
+		},
+		{
+			"name": "Melanargia galathea",
+			"group": "Butterflies",
+			"records": 297,
+			"common": {
+				"en": "Marbled White",
+				"de": "Schachbrett",
+				"nl": "Dambordje"
+			}
+		},
+		{
+			"name": "Pararge aegeria",
+			"group": "Butterflies",
+			"records": 294,
+			"common": {
+				"en": "Speckled Wood",
+				"de": "Waldbrettspiel",
+				"nl": "Bont zandoogje"
+			}
+		},
+		{
+			"name": "Iphiclides podalirius",
+			"group": "Butterflies",
+			"records": 290,
+			"common": {
+				"en": "Scarce Swallowtail",
+				"de": "Segelfalter",
+				"nl": "Koningspage"
+			}
+		},
+		{
+			"name": "Camptogramma bilineata",
+			"group": "Butterflies",
+			"records": 286,
+			"common": {
+				"en": "Yellow Shell Moth",
+				"de": "Ockergelber Blattspanner",
+				"nl": "Gestreepte Goudspanner"
+			}
+		},
+		{
+			"name": "Maniola jurtina",
+			"group": "Butterflies",
+			"records": 252,
+			"common": {
+				"en": "Meadow Brown",
+				"de": "Großes Ochsenauge",
+				"nl": "Bruin zandoogje"
+			}
+		},
+		{
+			"name": "Lycaena tityrus",
+			"group": "Butterflies",
+			"records": 237,
+			"common": {
+				"en": "Sooty Copper",
+				"de": "Brauner Feuerfalter",
+				"nl": "Bruine Vuurvlinder"
+			}
+		},
+		{
+			"name": "Peribatodes rhomboidaria",
+			"group": "Butterflies",
+			"records": 234,
+			"common": {
+				"en": "Willow Beauty",
+				"de": "Rauten-Rindenspanner",
+				"nl": "schaduwspikkelspanner"
+			}
+		},
+		{
+			"name": "Pyrrhocoris apterus",
+			"group": "Bugs",
+			"records": 1998,
+			"common": {
+				"en": "European Firebug",
+				"de": "Gemeine Feuerwanze",
+				"nl": "Vuurwants"
+			}
+		},
+		{
+			"name": "Halyomorpha halys",
+			"group": "Bugs",
+			"records": 894,
+			"common": {
+				"en": "Brown Marmorated Stink Bug",
+				"de": "Marmorierte Baumwanze",
+				"nl": "bruingemarmerde schildwants"
+			}
+		},
+		{
+			"name": "Palomena prasina",
+			"group": "Bugs",
+			"records": 807,
+			"common": {
+				"en": "Green Shield Bug",
+				"de": "Grüne Stinkwanze",
+				"nl": "Groene schildwants"
+			}
+		},
+		{
+			"name": "Issus coleoptratus",
+			"group": "Bugs",
+			"records": 740,
+			"common": {
+				"de": "Echte Käferzikade",
+				"nl": "Klimopkevercicade"
+			}
+		},
+		{
+			"name": "Leptoglossus occidentalis",
+			"group": "Bugs",
+			"records": 583,
+			"common": {
+				"en": "Western Conifer Seed Bug",
+				"de": "Amerikanische Kiefernwanze",
+				"nl": "Bladpootrandwants"
+			}
+		},
+		{
+			"name": "Oxycarenus lavaterae",
+			"group": "Bugs",
+			"records": 516,
+			"common": {
+				"en": "Lime seed bug",
+				"de": "Lindenwanze",
+				"nl": "lindenspitskop"
+			}
+		},
+		{
+			"name": "Pentatoma rufipes",
+			"group": "Bugs",
+			"records": 436,
+			"common": {
+				"en": "Forest Bug",
+				"de": "Rotbeinige Baumwanze",
+				"nl": "Roodpootschildwants"
+			}
+		},
+		{
+			"name": "Coreus marginatus",
+			"group": "Bugs",
+			"records": 424,
+			"common": {
+				"en": "Dock Bug",
+				"de": "Lederwanze",
+				"nl": "Zuringrandwants"
+			}
+		},
+		{
+			"name": "Zyginella pulchra",
+			"group": "Bugs",
+			"records": 356,
+			"common": {
+				"de": "Diademblattzikade"
+			}
+		},
+		{
+			"name": "Eurydema oleracea",
+			"group": "Bugs",
+			"records": 347,
+			"common": {
+				"en": "Cabbage Bug",
+				"de": "Kohlwanze",
+				"nl": "Koolschildwants"
+			}
+		},
+		{
+			"name": "Graphosoma italicum",
+			"group": "Bugs",
+			"records": 280,
+			"common": {
+				"en": "European Striped Shield Bug",
+				"de": "Streifenwanze",
+				"nl": "Pyjamaschildwants"
+			}
+		},
+		{
+			"name": "Kleidocerys resedae",
+			"group": "Bugs",
+			"records": 260,
+			"common": {
+				"en": "Birch Catkin Bug",
+				"de": "Birkenwanze",
+				"nl": "Berkensmalsnuit"
+			}
+		},
+		{
+			"name": "Zygina nivea",
+			"group": "Bugs",
+			"records": 242,
+			"common": {
+				"de": "Schnee-Feuerzikade"
+			}
+		},
+		{
+			"name": "Rhaphigaster nebulosa",
+			"group": "Bugs",
+			"records": 232,
+			"common": {
+				"en": "Mottled Stink Bug",
+				"de": "Graue Gartenwanze",
+				"nl": "Grauwe Schildwants"
+			}
+		},
+		{
+			"name": "Dolycoris baccarum",
+			"group": "Bugs",
+			"records": 229,
+			"common": {
+				"en": "Sloe Bug",
+				"de": "Beerenwanze",
+				"nl": "Bessenschildwants"
+			}
+		},
+		{
+			"name": "Closterotomus biclavatus",
+			"group": "Bugs",
+			"records": 223,
+			"common": {
+				"de": "Zweikeulen-Weichwanze",
+				"nl": "Bosbesprachtblindwants"
+			}
+		},
+		{
+			"name": "Stictocephala bisonia",
+			"group": "Bugs",
+			"records": 213,
+			"common": {
+				"en": "Buffalo Treehopper",
+				"de": "Büffelzikade",
+				"nl": "Buffelcicade"
+			}
+		},
+		{
+			"name": "Himacerus apterus",
+			"group": "Bugs",
+			"records": 207,
+			"common": {
+				"en": "Tree Damsel Bug",
+				"de": "Baumsichelwanze",
+				"nl": "Boomsikkelwants"
+			}
+		},
+		{
+			"name": "Graphocephala fennahi",
+			"group": "Bugs",
+			"records": 205,
+			"common": {
+				"en": "Rhododendron Leafhopper",
+				"de": "Rhododendronzikade",
+				"nl": "Rododendroncicade"
+			}
+		},
+		{
+			"name": "Liocoris tripustulatus",
+			"group": "Bugs",
+			"records": 198,
+			"common": {
+				"en": "Three Spotted Nettle Bug",
+				"de": "Gepunktete Nesselwanze",
+				"nl": "Brandnetelprachtwants"
+			}
+		},
+		{
+			"name": "Lasius fuliginosus",
+			"group": "Ants",
+			"records": 196,
+			"common": {
+				"en": "Jet Ant",
+				"de": "Glänzendschwarze Holzameise",
+				"nl": "Glanzende houtmier"
+			}
+		},
+		{
+			"name": "Dolichoderus quadripunctatus",
+			"group": "Ants",
+			"records": 167,
+			"common": {
+				"en": "Four-spotted Odorous Ant",
+				"de": "Vierpunktameise",
+				"nl": "Viervlekmier"
+			}
+		},
+		{
+			"name": "Camponotus fallax",
+			"group": "Ants",
+			"records": 103,
+			"common": {
+				"de": "Kerblippige Rossameise",
+				"nl": "Boomdeuklip"
+			}
+		},
+		{
+			"name": "Formica cinerea",
+			"group": "Ants",
+			"records": 76,
+			"common": {
+				"de": "Aschgraue Sklavenameise",
+				"nl": "Teamrenmier"
+			}
+		},
+		{
+			"name": "Lasius brunneus",
+			"group": "Ants",
+			"records": 63,
+			"common": {
+				"en": "Brown Tree Ant",
+				"de": "Braune Wegameise",
+				"nl": "Boommier"
+			}
+		},
+		{
+			"name": "Lasius emarginatus",
+			"group": "Ants",
+			"records": 46,
+			"common": {
+				"en": "Central European Bicolored Ant",
+				"de": "Zweifarbige Wegameise",
+				"nl": "Muurmier"
+			}
+		},
+		{
+			"name": "Plagiolepis alluaudi",
+			"group": "Ants",
+			"records": 29,
+			"common": {
+				"en": "Little Yellow Ant",
+				"nl": "Gele dwergschubmier"
+			}
+		},
+		{
+			"name": "Solenopsis fugax",
+			"group": "Ants",
+			"records": 28,
+			"common": {
+				"en": "Common European Thief Ant",
+				"de": "Gelbe Diebsameise",
+				"nl": "Diefmier"
+			}
+		},
+		{
+			"name": "Myrmica rubra",
+			"group": "Ants",
+			"records": 27,
+			"common": {
+				"en": "European fire ant",
+				"de": "Rote Gartenameise",
+				"nl": "Gewone steekmier"
+			}
+		},
+		{
+			"name": "Temnothorax affinis",
+			"group": "Ants",
+			"records": 24,
+			"common": {
+				"de": "Baum-Schmalbrustameise",
+				"nl": "Boomslankmier"
+			}
+		},
+		{
+			"name": "Lasius flavus",
+			"group": "Ants",
+			"records": 15,
+			"common": {
+				"en": "Yellow Meadow Ant",
+				"de": "Gelbe Wiesenameise",
+				"nl": "Gele weidemier"
+			}
+		},
+		{
+			"name": "Formica pratensis",
+			"group": "Ants",
+			"records": 13,
+			"common": {
+				"en": "Black-backed meadow ant",
+				"de": "Große Wiesenameise",
+				"nl": "Zwartrugbosmier"
+			}
+		},
+		{
+			"name": "Formica fusca",
+			"group": "Ants",
+			"records": 12,
+			"common": {
+				"de": "Grauschwarze Sklavenameise",
+				"nl": "Grauwzwarte renmier"
+			}
+		},
+		{
+			"name": "Lasius niger",
+			"group": "Ants",
+			"records": 11,
+			"common": {
+				"en": "Black Garden Ant",
+				"de": "Schwarze Wegameise",
+				"nl": "Wegmier"
+			}
+		},
+		{
+			"name": "Tetramorium bicarinatum",
+			"group": "Ants",
+			"records": 11,
+			"common": {
+				"en": "Bicolored Pennant Ant",
+				"nl": "Ribbelzaadmier"
+			}
+		},
+		{
+			"name": "Formica sanguinea",
+			"group": "Ants",
+			"records": 6,
+			"common": {
+				"en": "Blood-red Field Ant",
+				"de": "Blutrote Raubameise",
+				"nl": "Bloedrode roofmier"
+			}
+		},
+		{
+			"name": "Formica rufibarbis",
+			"group": "Ants",
+			"records": 6,
+			"common": {
+				"en": "Red-barbed Ant",
+				"de": "Rotbärtige Sklavenameise",
+				"nl": "Rode renmier"
+			}
+		},
+		{
+			"name": "Myrmica ruginodis",
+			"group": "Ants",
+			"records": 5,
+			"common": {
+				"en": "Woodland Red Ant",
+				"de": "Waldknotenameise",
+				"nl": "Bossteekmier"
+			}
+		},
+		{
+			"name": "Technomyrmex vitiensis",
+			"group": "Ants",
+			"records": 3,
+			"common": {
+				"en": "Fijian white-footed ant",
+				"nl": "Witvoetmier"
+			}
+		},
+		{
+			"name": "Tetramorium insolens",
+			"group": "Ants",
+			"records": 3,
+			"common": {
+				"nl": "Gele zaadmier"
+			}
+		},
+		{
+			"name": "Vespa crabro",
+			"group": "Wasps",
+			"records": 581,
+			"common": {
+				"en": "European Hornet",
+				"de": "Hornisse",
+				"nl": "Europese hoornaar"
+			}
+		},
+		{
+			"name": "Vespula germanica",
+			"group": "Wasps",
+			"records": 348,
+			"common": {
+				"en": "German Yellowjacket",
+				"de": "Deutsche Wespe",
+				"nl": "Duitse wesp"
+			}
+		},
+		{
+			"name": "Philanthus triangulum",
+			"group": "Wasps",
+			"records": 280,
+			"common": {
+				"en": "European beewolf",
+				"de": "Bienenwolf",
+				"nl": "Bijenwolf"
+			}
+		},
+		{
+			"name": "Polistes dominula",
+			"group": "Wasps",
+			"records": 253,
+			"common": {
+				"en": "European Paper Wasp",
+				"de": "Haus-Feldwespe",
+				"nl": "Franse veldwesp"
+			}
+		},
+		{
+			"name": "Vespula vulgaris",
+			"group": "Wasps",
+			"records": 219,
+			"common": {
+				"en": "Common European Yellowjacket",
+				"de": "Gemeine Wespe",
+				"nl": "gewone wesp"
+			}
+		},
+		{
+			"name": "Isodontia mexicana",
+			"group": "Wasps",
+			"records": 215,
+			"common": {
+				"en": "Mexican Grass-carrying Wasp",
+				"de": "Stahlblauer Grillenjäger",
+				"nl": "Mexicaanse zwartsteel"
+			}
+		},
+		{
+			"name": "Diplolepis rosae",
+			"group": "Wasps",
+			"records": 204,
+			"common": {
+				"en": "Mossy Rose Gall Wasp",
+				"de": "Gemeine Rosengallwespe",
+				"nl": "Rozenmosgalwesp"
+			}
+		},
+		{
+			"name": "Cynips quercusfolii",
+			"group": "Wasps",
+			"records": 185,
+			"common": {
+				"en": "Cherry Gall Wasp",
+				"de": "Gemeine Eichengallwespe",
+				"nl": "Galappelwesp"
+			}
+		},
+		{
+			"name": "Scolia hirta",
+			"group": "Wasps",
+			"records": 167,
+			"common": {
+				"de": "Borstige Dolchwespe",
+				"nl": "Geelstreepdolkwesp"
+			}
+		},
+		{
+			"name": "Neuroterus quercusbaccarum",
+			"group": "Wasps",
+			"records": 116,
+			"common": {
+				"en": "Common Spangle Gall Wasp",
+				"de": "Eichenlinsengallwespe",
+				"nl": "Gewone lensgalwesp"
+			}
+		},
+		{
+			"name": "Sceliphron curvatum",
+			"group": "Wasps",
+			"records": 110,
+			"common": {
+				"en": "Asian Mud-dauber Wasp",
+				"de": "Orientalische Mörtelwespe",
+				"nl": "Roodpootzwaluwwesp"
+			}
+		},
+		{
+			"name": "Cerceris rybyensis",
+			"group": "Wasps",
+			"records": 106,
+			"common": {
+				"en": "Ornate-tailed Digger Wasp",
+				"de": "Bienenjagende Knotenwespe",
+				"nl": "Groefbijendoder"
+			}
+		},
+		{
+			"name": "Sphex funerarius",
+			"group": "Wasps",
+			"records": 93,
+			"common": {
+				"en": "Golden Digger Wasp",
+				"de": "Heuschreckensandwespe",
+				"nl": "Sabelsprinkhanendoder"
+			}
+		},
+		{
+			"name": "Biorhiza pallida",
+			"group": "Wasps",
+			"records": 68,
+			"common": {
+				"en": "Oak Apple Gall Wasp",
+				"de": "Eichenschwammgallwespe",
+				"nl": "aardappelgalwesp"
+			}
+		},
+		{
+			"name": "Mellinus arvensis",
+			"group": "Wasps",
+			"records": 59,
+			"common": {
+				"en": "Field digger wasp",
+				"de": "Kotwespe",
+				"nl": "Gewone vliegendoder"
+			}
+		},
+		{
+			"name": "Athalia rosae",
+			"group": "Wasps",
+			"records": 51,
+			"common": {
+				"en": "Turnip Sawfly",
+				"de": "Rübsen-Blattwespe",
+				"nl": "Knollenbladwesp"
+			}
+		},
+		{
+			"name": "Cynips longiventris",
+			"group": "Wasps",
+			"records": 49,
+			"common": {
+				"en": "Striped Pea Gall Wasp",
+				"de": "Gestreifte Eichengallwespe",
+				"nl": "eikenstuitergalwesp"
+			}
+		},
+		{
+			"name": "Bembix rostrata",
+			"group": "Wasps",
+			"records": 43,
+			"common": {
+				"de": "Geschnäbelte Kreiselwespe",
+				"nl": "Harkwesp"
+			}
+		},
+		{
+			"name": "Andricus foecundatrix",
+			"group": "Wasps",
+			"records": 34,
+			"common": {
+				"en": "Oak Artichoke Gall Wasp",
+				"de": "Eichenrosengallwespe",
+				"nl": "Ananasgalwesp"
+			}
+		},
+		{
+			"name": "Dolichovespula media",
+			"group": "Wasps",
+			"records": 33,
+			"common": {
+				"en": "Median Wasp",
+				"de": "Mittlere Wespe",
+				"nl": "Middelste wesp"
+			}
+		},
+		{
+			"name": "Orthetrum cancellatum",
+			"group": "Dragonflies",
+			"records": 390,
+			"common": {
+				"en": "Black-tailed Skimmer",
+				"de": "Großer Blaupfeil",
+				"nl": "Gewone oeverlibel"
+			}
+		},
+		{
+			"name": "Sympetrum striolatum",
+			"group": "Dragonflies",
+			"records": 326,
+			"common": {
+				"en": "Common Darter",
+				"de": "Große Heidelibelle",
+				"nl": "Bruinrode heidelibel"
+			}
+		},
+		{
+			"name": "Ischnura elegans",
+			"group": "Dragonflies",
+			"records": 306,
+			"common": {
+				"en": "Blue-tailed Damselfly",
+				"de": "Große Pechlibelle",
+				"nl": "Lantaarntje"
+			}
+		},
+		{
+			"name": "Coenagrion puella",
+			"group": "Dragonflies",
+			"records": 262,
+			"common": {
+				"en": "Azure Damselfly",
+				"de": "Hufeisen-Azurjungfer",
+				"nl": "Azuurwaterjuffer"
+			}
+		},
+		{
+			"name": "Sympetrum sanguineum",
+			"group": "Dragonflies",
+			"records": 261,
+			"common": {
+				"en": "Ruddy Darter",
+				"de": "Blutrote Heidelibelle",
+				"nl": "Bloedrode Heidelibel"
+			}
+		},
+		{
+			"name": "Platycnemis pennipes",
+			"group": "Dragonflies",
+			"records": 205,
+			"common": {
+				"en": "Blue Featherleg",
+				"de": "Blaue Federlibelle",
+				"nl": "Blauwe Breedscheenjuffer"
+			}
+		},
+		{
+			"name": "Libellula fulva",
+			"group": "Dragonflies",
+			"records": 173,
+			"common": {
+				"en": "Scarce Chaser",
+				"de": "Spitzenfleck",
+				"nl": "Bruine Korenbout"
+			}
+		},
+		{
+			"name": "Calopteryx splendens",
+			"group": "Dragonflies",
+			"records": 140,
+			"common": {
+				"en": "Banded Demoiselle",
+				"de": "Gebänderte Prachtlibelle",
+				"nl": "Weidebeekjuffer"
+			}
+		},
+		{
+			"name": "Sympecma fusca",
+			"group": "Dragonflies",
+			"records": 134,
+			"common": {
+				"en": "Common Winter Damselfly",
+				"de": "Gemeine Winterlibelle",
+				"nl": "Bruine Winterjuffer"
+			}
+		},
+		{
+			"name": "Libellula quadrimaculata",
+			"group": "Dragonflies",
+			"records": 130,
+			"common": {
+				"en": "Four-spotted Skimmer",
+				"de": "Vierfleck",
+				"nl": "Viervlek"
+			}
+		},
+		{
+			"name": "Pyrrhosoma nymphula",
+			"group": "Dragonflies",
+			"records": 117,
+			"common": {
+				"en": "Large Red Damselfly",
+				"de": "Frühe Adonislibelle",
+				"nl": "Vuurjuffer"
+			}
+		},
+		{
+			"name": "Aeshna cyanea",
+			"group": "Dragonflies",
+			"records": 101,
+			"common": {
+				"en": "Southern Hawker",
+				"de": "Blaugrüne Mosaikjungfer",
+				"nl": "Blauwe glazenmaker"
+			}
+		},
+		{
+			"name": "Chalcolestes viridis",
+			"group": "Dragonflies",
+			"records": 99,
+			"common": {
+				"en": "Western Willow Spreadwing",
+				"de": "Weidenjungfer",
+				"nl": "Houtpantserjuffer"
+			}
+		},
+		{
+			"name": "Cordulia aenea",
+			"group": "Dragonflies",
+			"records": 87,
+			"common": {
+				"en": "Downy Emerald",
+				"de": "Falkenlibelle",
+				"nl": "Smaragdlibel"
+			}
+		},
+		{
+			"name": "Crocothemis erythraea",
+			"group": "Dragonflies",
+			"records": 77,
+			"common": {
+				"en": "Broad Scarlet",
+				"de": "Feuerlibelle",
+				"nl": "Vuurlibel"
+			}
+		},
+		{
+			"name": "Leucorrhinia pectoralis",
+			"group": "Dragonflies",
+			"records": 56,
+			"common": {
+				"en": "Large White-faced Darter",
+				"de": "Große Moosjungfer",
+				"nl": "Gevlekte Witsnuitlibel"
+			}
+		},
+		{
+			"name": "Erythromma viridulum",
+			"group": "Dragonflies",
+			"records": 55,
+			"common": {
+				"en": "Small Red-eyed Damselfly",
+				"de": "Kleines Granatauge",
+				"nl": "Kleine Roodoogjuffer"
+			}
+		},
+		{
+			"name": "Enallagma cyathigerum",
+			"group": "Dragonflies",
+			"records": 49,
+			"common": {
+				"en": "Common Blue Damselfly",
+				"de": "Gemeine Becherjungfer",
+				"nl": "Watersnuffel"
+			}
+		},
+		{
+			"name": "Anax imperator",
+			"group": "Dragonflies",
+			"records": 46,
+			"common": {
+				"en": "Blue Emperor",
+				"de": "Große Königslibelle",
+				"nl": "Grote Keizerlibel"
+			}
+		},
+		{
+			"name": "Sympetrum vulgatum",
+			"group": "Dragonflies",
+			"records": 44,
+			"common": {
+				"en": "Vagrant Darter",
+				"de": "Gemeine Heidelibelle",
+				"nl": "Steenrode heidelibel"
+			}
+		},
+		{
+			"name": "Meconema meridionale",
+			"group": "Grasshoppers",
+			"records": 526,
+			"common": {
+				"en": "Southern Oak Bush-cricket",
+				"de": "Südliche Eichenschrecke",
+				"nl": "Zuidelijke boomsprinkhaan"
+			}
+		},
+		{
+			"name": "Tettigonia viridissima",
+			"group": "Grasshoppers",
+			"records": 391,
+			"common": {
+				"en": "Great Green Bush-cricket",
+				"de": "Grünes Heupferd",
+				"nl": "grote groene sabelsprinkhaan"
+			}
+		},
+		{
+			"name": "Leptophyes punctatissima",
+			"group": "Grasshoppers",
+			"records": 354,
+			"common": {
+				"en": "Speckled Bush-cricket",
+				"de": "Punktierte Zartschrecke",
+				"nl": "Struiksprinkhaan"
+			}
+		},
+		{
+			"name": "Oedipoda caerulescens",
+			"group": "Grasshoppers",
+			"records": 279,
+			"common": {
+				"en": "Blue-winged Grasshopper",
+				"de": "Blauflügelige Ödlandschrecke",
+				"nl": "Blauwvleugelsprinkhaan"
+			}
+		},
+		{
+			"name": "Calliptamus italicus",
+			"group": "Grasshoppers",
+			"records": 253,
+			"common": {
+				"en": "Italian locust",
+				"de": "Italienische Schönschrecke",
+				"nl": "Rosevleugel"
+			}
+		},
+		{
+			"name": "Pseudochorthippus parallelus",
+			"group": "Grasshoppers",
+			"records": 151,
+			"common": {
+				"en": "Meadow Grasshopper",
+				"de": "Gemeiner Grashüpfer",
+				"nl": "Krasser"
+			}
+		},
+		{
+			"name": "Chorthippus brunneus",
+			"group": "Grasshoppers",
+			"records": 140,
+			"common": {
+				"en": "Common Field Grasshopper",
+				"de": "Brauner Grashüpfer",
+				"nl": "bruine sprinkhaan"
+			}
+		},
+		{
+			"name": "Chorthippus dorsatus",
+			"group": "Grasshoppers",
+			"records": 109,
+			"common": {
+				"en": "Steppe Grasshopper",
+				"de": "Wiesengrashüpfer",
+				"nl": "Weidesprinkhaan"
+			}
+		},
+		{
+			"name": "Conocephalus fuscus",
+			"group": "Grasshoppers",
+			"records": 102,
+			"common": {
+				"en": "Long-winged Conehead",
+				"de": "Langflügelige Schwertschrecke",
+				"nl": "Zuidelijk spitskopje"
+			}
+		},
+		{
+			"name": "Roeseliana roeselii",
+			"group": "Grasshoppers",
+			"records": 99,
+			"common": {
+				"en": "Roesel's Bush-cricket",
+				"de": "Roesels Beißschrecke",
+				"nl": "Greppelsprinkhaan"
+			}
+		},
+		{
+			"name": "Platycleis albopunctata",
+			"group": "Grasshoppers",
+			"records": 97,
+			"common": {
+				"en": "Grey Bush-cricket",
+				"de": "Westliche Beißschrecke",
+				"nl": "Duinsabelsprinkhaan"
+			}
+		},
+		{
+			"name": "Pholidoptera griseoaptera",
+			"group": "Grasshoppers",
+			"records": 89,
+			"common": {
+				"en": "Dark Bush-cricket",
+				"de": "Gewöhnliche Strauchschrecke",
+				"nl": "Bramensprinkhaan"
+			}
+		},
+		{
+			"name": "Myrmeleotettix maculatus",
+			"group": "Grasshoppers",
+			"records": 82,
+			"common": {
+				"en": "Mottled Grasshopper",
+				"de": "Gefleckte Keulenschrecke",
+				"nl": "Knopsprietje"
+			}
+		},
+		{
+			"name": "Phaneroptera falcata",
+			"group": "Grasshoppers",
+			"records": 61,
+			"common": {
+				"en": "Sickle-bearing Bush-cricket",
+				"de": "Gemeine Sichelschrecke",
+				"nl": "Sikkelsprinkhaan"
+			}
+		},
+		{
+			"name": "Tetrix subulata",
+			"group": "Grasshoppers",
+			"records": 49,
+			"common": {
+				"en": "Slender Groundhopper",
+				"de": "Säbel-Dornschrecke",
+				"nl": "Zeggendoorntje"
+			}
+		},
+		{
+			"name": "Nemobius sylvestris",
+			"group": "Grasshoppers",
+			"records": 49,
+			"common": {
+				"en": "Wood Cricket",
+				"de": "Waldgrille",
+				"nl": "boskrekel"
+			}
+		},
+		{
+			"name": "Stethophyma grossum",
+			"group": "Grasshoppers",
+			"records": 47,
+			"common": {
+				"en": "Large Marsh Grasshopper",
+				"de": "Sumpfschrecke",
+				"nl": "Moerassprinkhaan"
+			}
+		},
+		{
+			"name": "Chorthippus apricarius",
+			"group": "Grasshoppers",
+			"records": 46,
+			"common": {
+				"en": "Locomotive Grasshopper",
+				"de": "Feldgrashüpfer",
+				"nl": "Locomotiefje"
+			}
+		},
+		{
+			"name": "Decticus verrucivorus",
+			"group": "Grasshoppers",
+			"records": 44,
+			"common": {
+				"en": "Wart-biter",
+				"de": "Warzenbeißer",
+				"nl": "Wrattenbijter"
+			}
+		},
+		{
+			"name": "Oecanthus pellucens",
+			"group": "Grasshoppers",
+			"records": 43,
+			"common": {
+				"en": "Italian Tree Cricket",
+				"de": "Weinhähnchen",
+				"nl": "Boomkrekel"
+			}
+		},
+		{
+			"name": "Mantis religiosa",
+			"group": "Other",
+			"records": 390,
+			"common": {
+				"en": "European Mantis",
+				"de": "Europäische Gottesanbeterin",
+				"nl": "Europese Bidsprinkhaan"
+			}
+		},
+		{
+			"name": "Planuncus tingitanus",
+			"group": "Other",
+			"records": 273,
+			"common": {
+				"en": "Variable Cockroach",
+				"de": "Tanger-Waldschabe",
+				"nl": "Dwarsbandkakkerlak"
+			}
+		},
+		{
+			"name": "Ectobius lapponicus",
+			"group": "Other",
+			"records": 84,
+			"common": {
+				"en": "Dusky Cockroach",
+				"de": "Gemeine Waldschabe",
+				"nl": "Noordse kakkerlak"
+			}
+		},
+		{
+			"name": "Graphopsocus cruciatus",
+			"group": "Other",
+			"records": 75,
+			"common": {
+				"en": "F-winged Barklouse",
+				"de": "Kreuztragende Rindenlaus"
+			}
+		},
+		{
+			"name": "Forficula auricularia",
+			"group": "Other",
+			"records": 74,
+			"common": {
+				"en": "European Earwig",
+				"de": "Gemeiner Ohrwurm",
+				"nl": "Gewone oorworm"
+			}
+		},
+		{
+			"name": "Panorpa vulgaris",
+			"group": "Other",
+			"records": 67,
+			"common": {
+				"en": "Meadow Scorpionfly",
+				"de": "Gewöhnliche Skorpionsfliege",
+				"nl": "Weideschorpioenvlieg"
+			}
+		},
+		{
+			"name": "Lepisma saccharinum",
+			"group": "Other",
+			"records": 57,
+			"common": {
+				"en": "Common Silverfish",
+				"de": "Silberfischchen",
+				"nl": "Zilvervisje"
+			}
+		},
+		{
+			"name": "Ectobius vittiventris",
+			"group": "Other",
+			"records": 53,
+			"common": {
+				"en": "Amber Wood Cockroach",
+				"de": "Bernstein-Waldschabe"
+			}
+		},
+		{
+			"name": "Ctenolepisma longicaudatum",
+			"group": "Other",
+			"records": 53,
+			"common": {
+				"en": "Long-tailed Silverfish",
+				"de": "Papierfischchen",
+				"nl": "Papiervisje"
+			}
+		},
+		{
+			"name": "Chelidurella acanthopygia",
+			"group": "Other",
+			"records": 48,
+			"common": {
+				"de": "Waldohrwurm",
+				"nl": "Bosoorworm"
+			}
+		},
+		{
+			"name": "Euroleon nostras",
+			"group": "Other",
+			"records": 47,
+			"common": {
+				"en": "Spotted-wing antlion",
+				"de": "Geflecktflüglige Ameisenjungfer",
+				"nl": "Gevlekte mierenleeuw"
+			}
+		},
+		{
+			"name": "Valenzuela flavidus",
+			"group": "Other",
+			"records": 34,
+			"common": {
+				"en": "yellow barklouse",
+				"de": "Gelbe Rindenlaus"
+			}
+		},
+		{
+			"name": "Ectopsocus petersi",
+			"group": "Other",
+			"records": 32,
+			"common": {
+				"en": "Peters' barklouse"
+			}
+		},
+		{
+			"name": "Apterygida albipennis",
+			"group": "Other",
+			"records": 32,
+			"common": {
+				"en": "Hop-garden Earwig",
+				"de": "Gebüschohrwurm",
+				"nl": "Parkoorworm"
+			}
+		},
+		{
+			"name": "Validiblatta australasiae",
+			"group": "Other",
+			"records": 28,
+			"common": {
+				"en": "Australian Cockroach",
+				"de": "Australische Schabe",
+				"nl": "Australische kakkerlak"
+			}
+		},
+		{
+			"name": "Micromus variegatus",
+			"group": "Other",
+			"records": 24,
+			"common": {
+				"en": "Variegated Brown Lacewing",
+				"de": "Gefleckter Taghaft",
+				"nl": "Bont gaasvliegje"
+			}
+		},
+		{
+			"name": "Glyphotaelius pellucidus",
+			"group": "Other",
+			"records": 21,
+			"common": {
+				"en": "Mottled Sedge",
+				"de": "Blattköcherfliege",
+				"nl": "Bladplakker"
+			}
+		},
+		{
+			"name": "Labidura riparia",
+			"group": "Other",
+			"records": 19,
+			"common": {
+				"en": "Shore Earwig",
+				"de": "Sandohrwurm",
+				"nl": "Grote oorworm"
+			}
+		},
+		{
+			"name": "Panorpa communis",
+			"group": "Other",
+			"records": 18,
+			"common": {
+				"en": "Common European Scorpionfly",
+				"de": "Gemeine Skorpionsfliege",
+				"nl": "Gewone schorpioenvlieg"
+			}
+		},
+		{
+			"name": "Xanthostigma xanthostigma",
+			"group": "Other",
+			"records": 18,
+			"common": {
+				"en": "small snakefly",
+				"de": "Gelbgezeichnete Kamelhalsfliege",
+				"nl": "Gevorkte geelvlekkameel"
+			}
+		}
+	]
+}

@@ -140,7 +140,9 @@ async function askWorkersAi(ai: unknown, req: ChatRequest, deps: Required<Deps>)
  * every configured provider failed, naming each failure.
  */
 export async function chatJson(env: LlmEnv, req: ChatRequest, deps: Deps = {}): Promise<ChatAnswer> {
-	const d = { fetch: deps.fetch ?? fetch, sleep: deps.sleep ?? realSleep };
+	// Wrapped, because Workers' own fetch throws "Illegal invocation" when it's called as a method, as in d.fetch().
+	const send = deps.fetch ?? fetch;
+	const d: Required<Deps> = { fetch: (input, init) => send(input, init), sleep: deps.sleep ?? realSleep };
 	const attempts: [string, () => Promise<ChatAnswer>][] = [];
 	if (env.VERDA_INFERENCE_BASE_URL && env.VERDA_INFERENCE_API_KEY) {
 		const url = `${env.VERDA_INFERENCE_BASE_URL.replace(/\/+$/, '')}/v1/chat/completions`;

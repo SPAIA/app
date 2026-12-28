@@ -1,0 +1,612 @@
+{
+	"Coccinella septempunctata": {
+		"key": "N2HSP",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Coccinella septempunctata",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Coleoptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Polyphaga"
+			},
+			{
+				"rank": "SERIES_ZOOLOGY",
+				"name": "Cucujiformia"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Coccinelloidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Coccinellidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Coccinellinae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Coccinellini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Coccinella"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Coccinella septempunctata"
+			}
+		]
+	},
+	"Episyrphus balteatus": {
+		"key": "6FY28",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Episyrphus balteatus",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Diptera"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Syrphidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Syrphinae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Syrphini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Episyrphus"
+			},
+			{
+				"rank": "SUBGENUS",
+				"name": "Episyrphus"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Episyrphus balteatus"
+			}
+		]
+	},
+	"Aglais io": {
+		"key": "93Q3Q",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Aglais io",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Lepidoptera"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Papilionoidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Nymphalidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Nymphalinae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Nymphalini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Aglais"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Aglais io"
+			}
+		]
+	},
+	"Pyrrhocoris apterus": {
+		"key": "SBMD6",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Pyrrhocoris apterus",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Hemiptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Heteroptera"
+			},
+			{
+				"rank": "INFRAORDER",
+				"name": "Pentatomomorpha"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Pyrrhocoroidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Pyrrhocoridae"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Pyrrhocoris"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Pyrrhocoris apterus"
+			}
+		]
+	},
+	"Bombus lapidarius": {
+		"key": "MFMT",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Bombus lapidarius",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Hymenoptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Apocrita"
+			},
+			{
+				"rank": "INFRAORDER",
+				"name": "Aculeata"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Apoidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Apidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Apinae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Bombini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Bombus"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Bombus lapidarius"
+			}
+		]
+	},
+	"Vespa crabro": {
+		"key": "5B9T3",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Vespa crabro",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Hymenoptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Apocrita"
+			},
+			{
+				"rank": "INFRAORDER",
+				"name": "Aculeata"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Vespoidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Vespidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Vespinae"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Vespa"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Vespa crabro"
+			}
+		]
+	},
+	"Gryllotalpa gryllotalpa": {
+		"key": "3HGDW",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Gryllotalpa gryllotalpa",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Orthoptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Ensifera"
+			},
+			{
+				"rank": "INFRAORDER",
+				"name": "Gryllidea"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Gryllotalpoidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Gryllotalpidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Gryllotalpinae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Gryllotalpini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Gryllotalpa"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Gryllotalpa gryllotalpa"
+			}
+		]
+	},
+	"Orthetrum cancellatum": {
+		"key": "6T9LD",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Orthetrum cancellatum",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Odonata"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Anisoptera"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Libelluloidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Libellulidae"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Orthetrum"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Orthetrum cancellatum"
+			}
+		]
+	},
+	"Osmia cornuta": {
+		"key": "6SZVW",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Osmia cornuta",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Hymenoptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Apocrita"
+			},
+			{
+				"rank": "INFRAORDER",
+				"name": "Aculeata"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Apoidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Megachilidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Megachilinae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Osmiini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Osmia"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Osmia cornuta"
+			}
+		]
+	},
+	"Lucanus cervus": {
+		"key": "72P4Y",
+		"checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+		"name": "Lucanus cervus",
+		"rank": "SPECIES",
+		"matchType": "EXACT",
+		"classification": [
+			{
+				"rank": "DOMAIN",
+				"name": "Eukaryota"
+			},
+			{
+				"rank": "KINGDOM",
+				"name": "Animalia"
+			},
+			{
+				"rank": "PHYLUM",
+				"name": "Arthropoda"
+			},
+			{
+				"rank": "SUBPHYLUM",
+				"name": "Hexapoda"
+			},
+			{
+				"rank": "CLASS",
+				"name": "Insecta"
+			},
+			{
+				"rank": "ORDER",
+				"name": "Coleoptera"
+			},
+			{
+				"rank": "SUBORDER",
+				"name": "Polyphaga"
+			},
+			{
+				"rank": "SERIES_ZOOLOGY",
+				"name": "Staphyliniformia"
+			},
+			{
+				"rank": "SUPERFAMILY",
+				"name": "Scarabaeoidea"
+			},
+			{
+				"rank": "FAMILY",
+				"name": "Lucanidae"
+			},
+			{
+				"rank": "SUBFAMILY",
+				"name": "Lucaninae"
+			},
+			{
+				"rank": "TRIBE",
+				"name": "Lucanini"
+			},
+			{
+				"rank": "GENUS",
+				"name": "Lucanus"
+			},
+			{
+				"rank": "SPECIES",
+				"name": "Lucanus cervus"
+			}
+		]
+	}
+}

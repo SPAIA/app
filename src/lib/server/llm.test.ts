@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEEPSEEK_API, DEEPSEEK_VERDA, DEEPSEEK_WORKERS_AI, chatJson } from './llm';
 
 const verdaEnv = { VERDA_INFERENCE_BASE_URL: 'https://verda.example/', VERDA_INFERENCE_API_KEY: 'k' };
@@ -17,6 +17,19 @@ function fakeFetch(replies: [number, unknown][]) {
 }
 
 describe('chatJson', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	// Workers throws "Illegal invocation" when its fetch is called as a method
+	// of another object; Node doesn't. That sent every call to the last resort.
+	it('calls the built-in fetch the way Workers requires', async () => {
+		const f = fakeFetch([[200, completion('{}')]]);
+		vi.stubGlobal('fetch', function (this: unknown, url: string, init: RequestInit) {
+			if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+			return f.fn(url, init);
+		});
+		expect((await chatJson(verdaEnv, { system: 's', text: 't' })).provider).toBe('verda');
+	});
+
 	it('uses Verda when configured', async () => {
 		const f = fakeFetch([[200, completion('{"ok":1}')]]);
 		const a = await chatJson(verdaEnv, { system: 's', text: 't', temperature: 0 }, { fetch: f.fn, sleep: noWait });
