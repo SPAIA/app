@@ -31,7 +31,7 @@ export async function drawCard(card: Card): Promise<Blob> {
 	const display = "'Montserrat Variable', sans-serif";
 	const sans = "'IBM Plex Sans', sans-serif";
 	await document.fonts.ready;
-	ctx.fillStyle = '#061634';
+	ctx.fillStyle = '#f5f2e8';
 	ctx.fillRect(0, 0, 1080, 1350);
 	const insect = await loadImage(insectSrc(insectFor(card.number ?? 1).name));
 	ctx.drawImage(insect, 640, 60, 380, 380);
@@ -45,12 +45,13 @@ export async function drawCard(card: Card): Promise<Blob> {
 		}
 		return y;
 	};
-	say(card.title, 150, `800 84px ${display}`, '#e9f0fb', 96, 560);
-	if (card.number) say(`${card.youAre} ${card.number}`, 440, `500 36px ${sans}`, '#9db2dc', 44, 560);
+	say('SPAIA', 76, `800 32px ${display}`, '#092565', 38, 560);
+	say(card.title, 175, `800 84px ${display}`, '#092565', 96, 560);
+	if (card.number) say(`${card.youAre} ${card.number}`, 440, `500 36px ${sans}`, '#47617b', 44, 560);
 	ctx.font = `800 260px ${display}`;
-	ctx.fillStyle = '#3cf4a2';
+	ctx.fillStyle = '#00865f';
 	ctx.fillText(`${card.score}/5`, 66, 730);
-	say(card.understood, 800, `500 44px ${sans}`, '#e9f0fb', 54);
+	say(card.understood, 800, `500 44px ${sans}`, '#092565', 54);
 	if (card.mishearing) {
 		ctx.fillStyle = '#0c2464';
 		ctx.beginPath();
@@ -61,7 +62,7 @@ export async function drawCard(card: Card): Promise<Blob> {
 		const heard = card.mishearing.heard.length > 60 ? `${card.mishearing.heard.slice(0, 58)}…` : card.mishearing.heard;
 		say(`“${heard}”`, 1095, `800 ${heard.length > 26 ? 44 : 60}px ${display}`, '#3cf4a2', 56, 880);
 	}
-	say(location.host, 1285, `500 36px ${sans}`, '#9db2dc', 40);
+	say(location.host, 1285, `500 36px ${sans}`, '#47617b', 40);
 	return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No image'))), 'image/png'));
 }
 

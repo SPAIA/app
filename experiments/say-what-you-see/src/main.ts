@@ -10,4 +10,7 @@ import { mount } from 'svelte';
 const target = document.getElementById('app')!;
 // The scoring page is a separate chunk, so participants don't download it.
 if (location.pathname.startsWith('/admin')) import('./Admin.svelte').then((m) => mount(m.default, { target }));
-else import('./App.svelte').then((m) => mount(m.default, { target }));
+else {
+	document.documentElement.classList.add('participant');
+	import('./App.svelte').then((m) => mount(m.default, { target }));
+}

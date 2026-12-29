@@ -79,7 +79,7 @@
 				phase = 'got';
 			}
 		} catch {
-			hint = t.quiet;
+			hint = t.noSound;
 			phase = 'idle';
 		}
 		cancelAnimationFrame(meter);
@@ -120,6 +120,7 @@
 </script>
 
 <main>
+	<div class="round"><span class="mono">{item.kind === 'photo' ? t.roundPhoto : t.roundName}</span><span class="mono">{Math.min(index + 1, run.items.length)} / {run.items.length}</span></div>
 	<!-- Each answer hatches an insect. -->
 	<div class="trail" role="img" aria-label="{Math.min(index + 1, run.items.length)} {t.of} {run.items.length}">
 		{#each run.items as _, i}
@@ -175,6 +176,7 @@
 				>
 					<span class="dot"></span>
 				</button>
+				<p class="record-label">{phase === 'recording' ? t.stop : t.rec}</p>
 				<button class="link" disabled={phase !== 'idle'} style:visibility={phase === 'idle' ? 'visible' : 'hidden'} onclick={() => next(null)}>
 					{item.kind === 'photo' ? t.skip : t.skipName}
 				</button>
@@ -184,23 +186,26 @@
 </main>
 
 <style>
-	main { height: 100dvh; min-height: 560px; max-width: 560px; margin: 0 auto; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+	main { height: 100dvh; min-height: 600px; max-width: 560px; margin: 0 auto; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+	.round { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+	.round span:last-child { white-space: nowrap; }
+	.record-label { font-weight: 700; font-size: 14px; color: var(--navy); }
 	.trail { display: flex; justify-content: space-between; gap: 4px; }
 	.trail span { flex: 1; max-width: 36px; aspect-ratio: 1; display: grid; place-items: center; }
 	.trail span::before { content: ''; grid-area: 1/1; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 	.trail span.now::before { background: var(--mint); transform: scale(1.4); }
 	.trail span:has(img)::before { display: none; }
 	.trail img { width: 100%; animation: hatch 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
-	.card { flex: 1; min-height: 0; border-radius: 28px; overflow: hidden; background: var(--ink); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; animation: deal 0.35s ease-out; }
+	.card { flex: 1; min-height: 0; border-radius: 28px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; animation: deal 0.35s ease-out; }
 	.card .mono { color: #5b6b8f; }
 	.card.photo { padding: 0; background: var(--navy); }
 	.card img { width: 100%; height: 100%; object-fit: cover; }
 	.word { font: 800 clamp(2rem, 10vw, 3.25rem) / 1.15 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; hyphens: auto; }
 	.ask { text-align: center; min-height: 82px; }
 	.ask p { color: var(--quiet); }
-	.controls { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 148px; justify-content: flex-end; }
+	.controls { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 170px; justify-content: flex-end; }
 	.big { width: 100%; min-height: 64px; border-radius: 32px; font-size: 19px; margin-bottom: 16px; }
-	.mic { position: relative; width: 88px; height: 88px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+	.mic { position: relative; width: 88px; height: 88px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; }
 	.mic::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--red); opacity: 0; transform: scale(calc(1 + var(--level) * 0.7)); transition: transform 0.08s linear; }
 	.mic.on::before { opacity: 0.4; }
 	.dot { position: relative; width: 60px; height: 60px; border-radius: 50%; background: #d63d20; transition: border-radius 0.2s, transform 0.2s; }

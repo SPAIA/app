@@ -41,3 +41,24 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .latin { font-style: italic; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Participant field-guide theme. Admin retains the existing dark palette. */
+html.participant {
+	--paper: #f5f2e8;
+	--deep: var(--paper);
+	--navy: #092565;
+	--ink: var(--navy);
+	--surface: #fffdf6;
+	--line: #c9d1c9;
+	--quiet: #47617b;
+	--mint: #00d995;
+	--green-ink: #00865f;
+	--error-ink: #a52e1a;
+	--amber: #f0c05e;
+	color-scheme: light;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+.participant h1 { font-size: clamp(2.8rem, 10.5vw, 6.5rem); line-height: .98; letter-spacing: -.065em; }
+.participant .btn:hover { background: #00c98b; }
+.participant .btn.ghost:hover { background: var(--surface); }
+.participant :focus-visible { outline-color: var(--green-ink); }

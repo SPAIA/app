@@ -3,10 +3,21 @@
 // voice counts, so recordings are comparable.
 
 const RATE = 16000;
+/** Below this there's no microphone signal at all, not just a quiet voice. */
+const SILENT = 0.001;
+
+const openMic = () =>
+	navigator.mediaDevices.getUserMedia({
+		audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+	});
 
 export class Recorder {
 	private media: MediaRecorder | null = null;
+	private taken: Promise<Blob> | null = null;
+	private source: MediaStreamAudioSourceNode;
 	private meter: Uint8Array<ArrayBuffer>;
+	/** The last take failed, so get the microphone afresh for the next one. */
+	private stale = false;
 
 	private constructor(
 		private stream: MediaStream,
@@ -14,18 +25,17 @@ export class Recorder {
 		private analyser: AnalyserNode
 	) {
 		this.meter = new Uint8Array(analyser.fftSize);
+		this.source = ctx.createMediaStreamSource(stream);
+		this.source.connect(analyser);
 	}
 
 	/** Asks for the microphone. Call from a tap: iOS only starts audio then. */
 	static async open(): Promise<Recorder> {
 		const ctx = new AudioContext();
 		void ctx.resume();
-		const stream = await navigator.mediaDevices.getUserMedia({
-			audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-		});
+		const stream = await openMic();
 		const analyser = ctx.createAnalyser();
 		analyser.fftSize = 1024;
-		ctx.createMediaStreamSource(stream).connect(analyser);
 		return new Recorder(stream, ctx, analyser);
 	}
 
@@ -37,11 +47,30 @@ export class Recorder {
 		return Math.min(1, Math.sqrt(sum / this.meter.length) * 5);
 	}
 
+	/** The microphone can go away between takes, say when headphones disconnect. */
+	private async refresh() {
+		const track = this.stream.getAudioTracks()[0];
+		if (!this.stale && track?.readyState === 'live' && !track.muted) return;
+		this.stream.getTracks().forEach((t) => t.stop());
+		this.stream = await openMic();
+		this.source.disconnect();
+		this.source = this.ctx.createMediaStreamSource(this.stream);
+		this.source.connect(this.analyser);
+		this.stale = false;
+	}
+
 	/** Resolves once sound is really being recorded. */
-	start(): Promise<void> {
+	async start(): Promise<void> {
 		void this.ctx.resume();
+		await this.refresh();
 		const media = new MediaRecorder(this.stream);
 		this.media = media;
+		// Listen from the start: if the microphone goes away, the recording stops by itself.
+		const chunks: Blob[] = [];
+		media.ondataavailable = (e) => chunks.push(e.data);
+		this.taken = new Promise((resolve) => {
+			media.onstop = () => resolve(new Blob(chunks, { type: media.mimeType }));
+		});
 		return new Promise((resolve, reject) => {
 			media.onstart = () => resolve();
 			// Chrome reports the start with the first sound; don't leave the button stuck if that's slow.
@@ -51,16 +80,27 @@ export class Recorder {
 		});
 	}
 
+	/** Throws if the microphone gave no sound. The next start() then reopens it. */
 	async stop(): Promise<{ wav: Blob; peak: number }> {
+		try {
+			const take = await this.finish();
+			if (take.peak < SILENT) throw new Error('No sound from the microphone');
+			return take;
+		} catch (e) {
+			this.stale = true;
+			throw e;
+		}
+	}
+
+	private async finish(): Promise<{ wav: Blob; peak: number }> {
 		const media = this.media!;
 		// People tap stop on the last syllable.
 		await new Promise((r) => setTimeout(r, 250));
-		const blob = await new Promise<Blob>((resolve) => {
-			const chunks: Blob[] = [];
-			media.ondataavailable = (e) => chunks.push(e.data);
-			media.onstop = () => resolve(new Blob(chunks, { type: media.mimeType }));
-			media.stop();
-		});
+		if (media.state !== 'inactive') media.stop();
+		const blob = await Promise.race([
+			this.taken!,
+			new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Recording never finished')), 3000))
+		]);
 		const decoded = await this.ctx.decodeAudioData(await blob.arrayBuffer());
 		const offline = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * RATE)), RATE);
 		const source = offline.createBufferSource();
