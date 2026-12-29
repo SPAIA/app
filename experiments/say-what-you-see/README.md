@@ -51,15 +51,20 @@ matching rules were tuned on names including *Osmia cornuta*, so that name flatt
 25 km in each of ten groups, and a hint per language that fits Whisper's 223-token limit. `npm run
 items` fetches the photos and looks up the taxa. Don't rerun either while the experiment is open.
 
-## First deploy
+## Deploy
+
+Live since 29 December 2026 at https://say-what-you-see.playstate.workers.dev and
+https://voice.spaia.earth. The second shows the spaia.earth cookie pop-up (Cloudflare Zaraz) until a
+configuration rule on that domain turns Zaraz off for `voice.spaia.earth`. The page can't opt out itself:
+Cloudflare rewrites its content security policy, both header and meta tag.
 
 ```bash
-npx wrangler d1 create say-what-you-see          # put the id it prints in wrangler.jsonc
-npx wrangler r2 bucket create say-what-you-see-audio
-npx wrangler d1 migrations apply DB --remote
+npx wrangler d1 migrations apply DB --remote   # only if there's a new migration
 npm run build && npx wrangler deploy
-npx wrangler secret put VERDA_INFERENCE_BASE_URL  # and VERDA_INFERENCE_API_KEY, ADMIN_KEY
 ```
+
+The Worker's secrets are `VERDA_INFERENCE_BASE_URL`, `VERDA_INFERENCE_API_KEY` and `ADMIN_KEY`
+(`npx wrangler secret put <name>`).
 
 ## Privacy
 

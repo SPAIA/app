@@ -1,10 +1,14 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	// Separate from the SPAIA app's Worker: its own database and audio bucket.
-	// See README.md for what to create before the first deploy.
 	"name": "say-what-you-see",
 	"account_id": "6d433cb64672aac195ab8cbbca1c03e8",
 	"compatibility_date": "2026-12-01",
+	"routes": [{ "pattern": "voice.spaia.earth", "custom_domain": true }],
+	// Also on workers.dev: spaia.earth adds an analytics and cookie pop-up (Cloudflare Zaraz) to every page,
+	// which covers the Start button until it's answered. Only a rule in that domain's settings can turn it off.
+	"workers_dev": true,
+	"preview_urls": false,
 	"main": "worker/index.ts",
 	"assets": {
 		"directory": "./dist",
@@ -16,8 +20,7 @@
 		{
 			"binding": "DB",
 			"database_name": "say-what-you-see",
-			// Replace with the id `wrangler d1 create say-what-you-see` prints. Local dev doesn't use it.
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "39c0570e-baca-4f7d-b95a-05f0d09ac70f",
 			"migrations_dir": "migrations"
 		}
 	],
