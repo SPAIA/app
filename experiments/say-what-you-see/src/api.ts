@@ -1,4 +1,5 @@
 import type { Lang } from '../data/items';
+import type { Confidence } from '../../../src/lib/voice/resolve';
 import type { Verdict } from '../worker/score';
 
 export interface RunItem {
@@ -15,7 +16,7 @@ export interface ResultItem extends RunItem {
 	truth: { name: string; common: string | null };
 	state: 'done' | 'pending' | 'failed' | 'skipped';
 	transcript: string | null;
-	heard: { name: string; rank: string } | null;
+	heard: { name: string; rank: string; common: string | null; confidence: Confidence | null } | null;
 	verdict: Verdict | null;
 	likeness: number | null;
 	selfOk: boolean | null;

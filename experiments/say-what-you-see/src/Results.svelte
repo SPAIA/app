@@ -78,7 +78,11 @@
 			<dt>{t.heard}</dt>
 			<dd>{i.transcript ? `“${i.transcript}”` : t.nothing}</dd>
 			<dt>{t.noted}</dt>
-			<dd>{#if i.heard}<span class:latin={isLatin(i.heard.rank)}>{i.heard.name}</span>{:else}{t.nothing}{/if}</dd>
+			<dd>{#if i.heard}<span class:latin={isLatin(i.heard.rank)}>{i.heard.name}</span>{#if i.heard.common}{' '}({i.heard.common}){/if}{:else}{t.nothing}{/if}</dd>
+			{#if i.heard?.confidence}
+				<dt>{t.confidence}</dt>
+				<dd>{t.confidenceLevel[i.heard.confidence]}</dd>
+			{/if}
 		</dl>
 	{/if}
 {/snippet}
@@ -108,6 +112,7 @@
 		{#if note}<p class="quiet" role="status">{note}</p>{/if}
 
 		<h2>{t.photosTitle}</h2>
+		<p class="quiet">{t.confidenceHelp}</p>
 		<ul>
 			{#each photos as i (i.id)}
 				<li class="seen">

@@ -1,5 +1,6 @@
 import { parseWav } from '../../../src/lib/server/voice/wav';
 import { matchName, spellingSimilarity, type Resolution, type Taxon } from '../../../src/lib/voice/resolve';
+import { commonName } from '../data/common';
 import { ITEMS, itemById, LANGS, type Item, type Lang } from '../data/items';
 import taxaJson from '../data/taxa.json';
 import { report } from './report';
@@ -190,7 +191,8 @@ async function runResult(env: Env, run: RunRow) {
 			const item = itemById.get(id)!;
 			const row = byItem.get(id);
 			const resolution = row?.resolution ? (JSON.parse(row.resolution) as Resolution) : null;
-			const heard = resolution?.sightings[0]?.taxon ?? null;
+			const sighting = resolution?.sightings[0];
+			const heard = sighting?.taxon ?? null;
 			return {
 				id,
 				kind: item.kind,
@@ -198,7 +200,7 @@ async function runResult(env: Env, run: RunRow) {
 				text: item.kind === 'name' ? item.text[run.lang] : null,
 				state: row?.skipped ? 'skipped' : row?.error ? 'failed' : row?.variant ? 'done' : 'pending',
 				transcript: row?.transcript ?? null,
-				heard: brief(heard),
+				heard: heard && { ...brief(heard), common: commonName(heard, run.lang), confidence: sighting?.confidence ?? null },
 				verdict: item.kind === 'name' && resolution ? judge(taxa[item.taxon], heard) : null,
 				likeness: item.kind === 'name' && row?.transcript ? spellingSimilarity(row.transcript, item.text[run.lang]) : null,
 				selfOk: row?.self_ok == null ? null : row.self_ok === 1,

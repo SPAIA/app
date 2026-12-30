@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STT_HINT } from '../../../src/lib/voice/stt';
 import type { Taxon } from '../../../src/lib/voice/resolve';
 import berlin from '../data/berlin.json';
+import { commonName } from '../data/common';
 import { ITEMS, LANGS } from '../data/items';
 import taxaJson from '../data/taxa.json';
 import { listPrompt } from './pipeline';
@@ -43,6 +44,22 @@ describe('the names people read', () => {
 	});
 	it('reach the matching step as a list', () => {
 		expect(listPrompt('de')).toContain('Osmia cornuta (Gehörnte Mauerbiene)');
+	});
+});
+
+describe('commonName', () => {
+	it('names the taxon in the person\'s language', () => {
+		expect(LANGS.map((l) => commonName(t('ORDER', 'Coleoptera'), l))).toEqual(['beetles', 'Käfer', 'kevers']);
+		expect(commonName(taxa['Bombus lapidarius'], 'de')).toBe('Steinhummel');
+	});
+	it('falls back to the nearest group with a name', () => {
+		const rare = { ...taxa['Bombus lapidarius'], name: 'Bombus rarus' };
+		rare.classification = rare.classification.map((c) => (c.rank === 'SPECIES' ? { ...c, name: rare.name } : c));
+		expect(commonName(rare, 'en')).toBe('bumblebees');
+		expect(commonName(t('PHYLUM', 'Chordata'), 'en')).toBeNull();
+	});
+	it('covers everything people see or read', () => {
+		for (const i of ITEMS) for (const l of LANGS) expect(commonName(taxa[i.taxon], l)).toBeTruthy();
 	});
 });
 
